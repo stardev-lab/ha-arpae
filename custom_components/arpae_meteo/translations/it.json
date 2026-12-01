@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ARPAe Emilia-Romagna — Zona e Moduli",
+        "description": "Configura la posizione e scegli quali dati ambientali ARPAe integrare in Home Assistant.",
+        "data": {
+          "location_name": "Nome località",
+          "latitude": "Latitudine",
+          "longitude": "Longitudine",
+          "province": "Provincia",
+          "terrain_zone": "Fascia territoriale (bollettino meteo)",
+          "alert_zone": "Sottozona Allerta Meteo ER",
+          "enable_alerts": "Allerte Meteo Protezione Civile ER",
+          "enable_radar": "Radar precipitazioni (immagine live)",
+          "enable_air_quality": "Qualità dell'aria e blocco traffico (Liberiamo l'Aria)",
+          "enable_hydro": "Idrometria e livello fiumi",
+          "enable_pollen": "Pollini e spore allergeniche",
+          "enable_uv_heatwave": "Radiazioni UV e ondate di calore",
+          "enable_coastal": "Mare, mareogrammi e balneazione (costa)",
+          "enable_icon2i_hourly": "Previsioni orarie ICON-2I (via Open-Meteo)"
+        }
+      },
+      "stations": {
+        "title": "Selezione Stazioni ARPAe",
+        "description": "Le stazioni più vicine alle tue coordinate sono già preselezionate automaticamente.",
+        "data": {
+          "weather_station_id": "Stazione meteo real-time",
+          "hydro_station_id": "Stazione idrometrica (fiume)",
+          "aq_station_id": "Centralina qualità dell'aria",
+          "pollen_station_id": "Stazione monitoraggio pollini",
+          "marine_buoy_id": "Boa / stazione marina",
+          "bathing_station_id": "Punto balneazione"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile contattare le API di ARPAe Emilia-Romagna."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni ARPAe Emilia-Romagna",
+        "data": {
+          "terrain_zone": "Fascia territoriale",
+          "alert_zone": "Sottozona Allerta Meteo ER",
+          "enable_alerts": "Allerte Meteo ER",
+          "enable_radar": "Radar precipitazioni",
+          "enable_air_quality": "Qualità aria e traffico",
+          "enable_hydro": "Idrometria / Fiumi",
+          "enable_pollen": "Pollini",
+          "enable_uv_heatwave": "UV e ondate di calore",
+          "enable_coastal": "Mare e balneazione",
+          "enable_icon2i_hourly": "Previsioni orarie ICON-2I (Open-Meteo)",
+          "scan_interval": "Intervallo di aggiornamento (minuti)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": { "name": "Temperatura" },
+      "apparent_temperature": { "name": "Temperatura percepita" },
+      "dew_point": { "name": "Punto di rugiada" },
+      "humidity": { "name": "Umidità" },
+      "pressure": { "name": "Pressione atmosferica" },
+      "wind_speed": { "name": "Velocità vento" },
+      "wind_bearing": { "name": "Direzione vento" },
+      "precipitation_1h": { "name": "Precipitazione 1h" },
+      "solar_radiation": { "name": "Radiazione solare" },
+      "snow_depth": { "name": "Altezza neve" },
+      "weather_bulletin": { "name": "Bollettino meteo" },
+      "alert_level": { "name": "Livello allerta meteo" },
+      "pm10": { "name": "PM10" },
+      "pm25": { "name": "PM2.5" },
+      "no2": { "name": "NO2" },
+      "o3": { "name": "Ozono (O3)" },
+      "so2": { "name": "SO2" },
+      "co": { "name": "Monossido di carbonio (CO)" },
+      "benzene": { "name": "Benzene" },
+      "traffic_restrictions": { "name": "Limitazioni traffico" },
+      "river_level": { "name": "Livello fiume" },
+      "river_alert_level": { "name": "Stato allerta fiume" },
+      "pollen_level": { "name": "Livello pollini" },
+      "pollen_graminacee": { "name": "Pollini Graminacee" },
+      "pollen_alternaria": { "name": "Spore Alternaria" },
+      "pollen_ambrosia": { "name": "Pollini Ambrosia" },
+      "heatwave_level": { "name": "Disagio bioclimatico / Calore" },
+      "wave_height": { "name": "Altezza onde" },
+      "wave_period": { "name": "Periodo onde" },
+      "sea_temperature": { "name": "Temperatura mare" },
+      "tide_level": { "name": "Livello marea" },
+      "bathing_water_quality": { "name": "Qualità acque balneazione" }
+    },
+    "binary_sensor": {
+      "weather_alert_active": { "name": "Allerta meteo attiva" },
+      "river_alert_active": { "name": "Soglia fiume superata" },
+      "pm10_exceedance": { "name": "Superamento PM10" },
+      "o3_exceedance": { "name": "Superamento Ozono" },
+      "traffic_emergency_active": { "name": "Misure emergenziali traffico" },
+      "bathing_ban_active": { "name": "Divieto di balneazione" }
+    },
+    "image": {
+      "weather_radar": { "name": "Radar precipitazioni" },
+      "uv_forecast_map": { "name": "Mappa previsione UV" }
+    }
+  }
+}

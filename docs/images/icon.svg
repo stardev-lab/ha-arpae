@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#007A87"/>
+      <stop offset="100%" stop-color="#005566"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6DD47E"/>
+      <stop offset="100%" stop-color="#3BA55D"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#FFB300"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)"/>
+  <!-- Sun -->
+  <circle cx="84" cy="42" r="17" fill="url(#sun)"/>
+  <!-- Cloud -->
+  <path d="M36 74h48a14 14 0 0 0 2-27.8A20 20 0 0 0 47.5 41 16 16 0 0 0 36 74z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <!-- River / Adriatic wave -->
+  <path d="M22 90c10-6 20-6 30 0s20 6 30 0 16-6 24-2v10c-8 4-16 4-24 0s-20-6-30 0-20 6-30 0z" fill="#4DD0E1" fill-opacity="0.9"/>
+  <!-- Environmental leaf accent -->
+  <path d="M78 86c12-10 26-10 28-8 2 2 0 16-12 24-9 6-20 4-22 1-2-3-2-10 6-17z" fill="url(#leaf)"/>
+</svg>

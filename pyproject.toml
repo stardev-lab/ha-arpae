@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ha-arpae"
+version = "0.1.0"
+description = "Home Assistant custom integration for ARPAe Emilia-Romagna weather, forecasts, alerts, radar, air quality, hydrology, pollen, UV/heatwaves and coastal/marine data."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live: tests that call live ARPAe / Allerta Meteo ER endpoints",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

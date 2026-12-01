@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ARPAe Emilia-Romagna — Location & Modules",
+        "description": "Configure your location and choose which ARPAe environmental modules to enable.",
+        "data": {
+          "location_name": "Location name",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "province": "Province",
+          "terrain_zone": "Terrain zone (forecast bulletin)",
+          "alert_zone": "Allerta Meteo ER sub-zone",
+          "enable_alerts": "Civil Protection ER Weather Alerts",
+          "enable_radar": "Live Precipitation Radar",
+          "enable_air_quality": "Air Quality & Traffic Restrictions",
+          "enable_hydro": "Hydrology / River Levels",
+          "enable_pollen": "Allergenic Pollen & Spores",
+          "enable_uv_heatwave": "UV Radiation & Heatwaves",
+          "enable_coastal": "Marine, Tide & Bathing Water (Coast)",
+          "enable_icon2i_hourly": "Hourly ICON-2I Forecasts (via Open-Meteo)"
+        }
+      },
+      "stations": {
+        "title": "ARPAe Station Selection",
+        "description": "The nearest stations to your coordinates are automatically pre-selected.",
+        "data": {
+          "weather_station_id": "Real-time weather station",
+          "hydro_station_id": "River hydrometric station",
+          "aq_station_id": "Air quality station",
+          "pollen_station_id": "Pollen monitoring station",
+          "marine_buoy_id": "Marine buoy / sea station",
+          "bathing_station_id": "Bathing water point"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to ARPAe Emilia-Romagna APIs."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ARPAe Emilia-Romagna Options",
+        "data": {
+          "terrain_zone": "Terrain zone",
+          "alert_zone": "Allerta Meteo ER sub-zone",
+          "enable_alerts": "Weather Alerts ER",
+          "enable_radar": "Precipitation Radar",
+          "enable_air_quality": "Air Quality & Traffic",
+          "enable_hydro": "Hydrology / Rivers",
+          "enable_pollen": "Pollen",
+          "enable_uv_heatwave": "UV & Heatwaves",
+          "enable_coastal": "Coastal & Marine",
+          "enable_icon2i_hourly": "Hourly ICON-2I Forecasts (Open-Meteo)",
+          "scan_interval": "Update interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": { "name": "Temperature" },
+      "apparent_temperature": { "name": "Apparent temperature" },
+      "dew_point": { "name": "Dew point" },
+      "humidity": { "name": "Humidity" },
+      "pressure": { "name": "Atmospheric pressure" },
+      "wind_speed": { "name": "Wind speed" },
+      "wind_bearing": { "name": "Wind bearing" },
+      "precipitation_1h": { "name": "Precipitation 1h" },
+      "solar_radiation": { "name": "Solar radiation" },
+      "snow_depth": { "name": "Snow depth" },
+      "weather_bulletin": { "name": "Weather bulletin" },
+      "alert_level": { "name": "Weather alert level" },
+      "pm10": { "name": "PM10" },
+      "pm25": { "name": "PM2.5" },
+      "no2": { "name": "NO2" },
+      "o3": { "name": "Ozone (O3)" },
+      "so2": { "name": "SO2" },
+      "co": { "name": "Carbon monoxide (CO)" },
+      "benzene": { "name": "Benzene" },
+      "traffic_restrictions": { "name": "Traffic restrictions" },
+      "river_level": { "name": "River level" },
+      "river_alert_level": { "name": "River alert level" },
+      "pollen_level": { "name": "Pollen level" },
+      "pollen_graminacee": { "name": "Grass pollen (Graminacee)" },
+      "pollen_alternaria": { "name": "Alternaria spores" },
+      "pollen_ambrosia": { "name": "Ragweed pollen (Ambrosia)" },
+      "heatwave_level": { "name": "Heatwave / discomfort index" },
+      "wave_height": { "name": "Wave height" },
+      "wave_period": { "name": "Wave period" },
+      "sea_temperature": { "name": "Sea temperature" },
+      "tide_level": { "name": "Tide level" },
+      "bathing_water_quality": { "name": "Bathing water quality" }
+    },
+    "binary_sensor": {
+      "weather_alert_active": { "name": "Weather alert active" },
+      "river_alert_active": { "name": "River threshold exceeded" },
+      "pm10_exceedance": { "name": "PM10 exceedance" },
+      "o3_exceedance": { "name": "Ozone exceedance" },
+      "traffic_emergency_active": { "name": "Traffic emergency active" },
+      "bathing_ban_active": { "name": "Bathing ban active" }
+    },
+    "image": {
+      "weather_radar": { "name": "Precipitation radar" },
+      "uv_forecast_map": { "name": "UV forecast map" }
+    }
+  }
+}
