@@ -6,7 +6,9 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    ALERT_ZONES,
     ATTRIBUTION,
+    CONF_ALERT_ZONE,
     CONF_ENABLE_AIR_QUALITY,
     CONF_ENABLE_ALERTS,
     CONF_ENABLE_COASTAL,
@@ -14,8 +16,10 @@ from .const import (
     CONF_ENABLE_POLLEN,
     CONF_ENABLE_UV_HEATWAVE,
     CONF_LOCATION_NAME,
+    CONF_PROVINCE,
     DOMAIN,
     INTEGRATION_NAME,
+    PROVINCES,
 )
 from .coordinator import ArpaeDataUpdateCoordinator
 
@@ -40,6 +44,44 @@ MODULE_FLAG_TO_CATEGORY: dict[str | None, str] = {
 }
 
 
+def _resolve_device_subtitle(
+    coordinator: ArpaeDataUpdateCoordinator, device_category: str, fallback: str
+) -> str:
+    """Build a concise subtitle showing the reference station or zone for each service."""
+    data = coordinator.data
+    if device_category == "meteo":
+        if data and data.observation and data.observation.station_name:
+            return f"Stazione: {data.observation.station_name}"
+    elif device_category == "alerts":
+        zone = coordinator._cfg(CONF_ALERT_ZONE, "")
+        if zone in ALERT_ZONES:
+            return f"Sottozona {ALERT_ZONES[zone]}"
+        if data and data.alerts and data.alerts.zone_id:
+            return f"Sottozona {data.alerts.zone_id}"
+    elif device_category == "air_quality":
+        if data and data.air_quality and data.air_quality.station_name:
+            return f"Centralina: {data.air_quality.station_name}"
+    elif device_category == "hydro":
+        if data and data.hydro and data.hydro.station_name:
+            return f"Stazione: {data.hydro.station_name}"
+    elif device_category == "pollen":
+        if data and data.pollen and data.pollen.station_name:
+            return f"Stazione: {data.pollen.station_name}"
+    elif device_category == "uv_heatwave":
+        prov = coordinator._cfg(CONF_PROVINCE, "")
+        if prov in PROVINCES:
+            return f"Provincia: {PROVINCES[prov]} ({prov})"
+    elif device_category == "coastal" and data and data.coastal:
+        parts: list[str] = []
+        if data.coastal.buoy_name:
+            parts.append(f"Boa: {data.coastal.buoy_name}")
+        if data.coastal.bathing_station:
+            parts.append(f"Balneazione: {data.coastal.bathing_station}")
+        if parts:
+            return " · ".join(parts)
+    return fallback
+
+
 class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
     """Shared base entity for all ARPAe platforms."""
 
@@ -57,9 +99,11 @@ class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
         location = entry.data.get(CONF_LOCATION_NAME) or entry.title or INTEGRATION_NAME
         self._attr_unique_id = f"{entry.entry_id}_{unique_suffix}"
 
-        label, model = DEVICE_CATEGORY_META.get(
+        label, default_model = DEVICE_CATEGORY_META.get(
             device_category, DEVICE_CATEGORY_META["meteo"]
         )
+        model = _resolve_device_subtitle(coordinator, device_category, default_model)
+
         if device_category == "meteo":
             identifiers = {(DOMAIN, entry.entry_id)}
             via_device = None

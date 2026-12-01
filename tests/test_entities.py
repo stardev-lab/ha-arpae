@@ -177,6 +177,19 @@ class TestCoordinatorAndEntities(unittest.TestCase):
             sensors_by_key["river_level"]._attr_device_info["identifiers"],
             sensors_by_key["pollen_level"]._attr_device_info["identifiers"],
         )
+        # Verify reference station appears in each device's subtitle (model)
+        self.assertEqual(
+            sensors_by_key["temperature"]._attr_device_info["model"],
+            "Stazione: Bologna Urbana",
+        )
+        self.assertEqual(
+            sensors_by_key["pm10"]._attr_device_info["model"],
+            "Centralina: Porta San Felice",
+        )
+        self.assertEqual(
+            sensors_by_key["river_level"]._attr_device_info["model"],
+            "Stazione: Reno",
+        )
 
         # Binary sensors
         bins_by_key = {d.key: ArpaeBinarySensorEntity(coord, d) for d in BINARY_SENSORS}

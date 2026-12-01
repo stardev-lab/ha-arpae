@@ -55,6 +55,18 @@
           "enable_icon2i_hourly": "Previsioni orarie ICON-2I (Open-Meteo)",
           "scan_interval": "Intervallo di aggiornamento (minuti)"
         }
+      },
+      "stations": {
+        "title": "Stazioni ARPAe di riferimento",
+        "description": "Visualizza o modifica le stazioni ARPAe selezionate per questa località.",
+        "data": {
+          "weather_station_id": "Stazione meteo real-time",
+          "hydro_station_id": "Stazione idrometrica (fiume)",
+          "aq_station_id": "Centralina qualità dell'aria",
+          "pollen_station_id": "Stazione monitoraggio pollini",
+          "marine_buoy_id": "Boa / stazione marina",
+          "bathing_station_id": "Punto balneazione"
+        }
       }
     }
   },

@@ -3,6 +3,12 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-01
+
+### Migliorato
+- **Stazione di riferimento visibile su ogni servizio**: nella pagina dell'integrazione in Home Assistant il sottotitolo di ciascun dispositivo mostra ora la stazione o sottozona selezionata (es. `Stazione: Modena Urbana`, `Centralina: Giardini`, `Sottozona F1 - Pianura modenese (MO)`), mantenendo invariati tutti gli `entity_id`.
+- **Riconfigurazione stazioni nelle Opzioni (⚙️)**: l'Options Flow ora include un secondo passaggio che consente di visualizzare e modificare in qualsiasi momento le stazioni ARPAe selezionate senza dover rimuovere l'integrazione.
+
 ## [0.1.0] - 2026-12-01
 
 ### Aggiunto

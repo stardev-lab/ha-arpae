@@ -55,6 +55,18 @@
           "enable_icon2i_hourly": "Hourly ICON-2I Forecasts (Open-Meteo)",
           "scan_interval": "Update interval (minutes)"
         }
+      },
+      "stations": {
+        "title": "ARPAe Reference Stations",
+        "description": "View or change the ARPAe monitoring stations selected for this location.",
+        "data": {
+          "weather_station_id": "Real-time weather station",
+          "hydro_station_id": "River hydrometric station",
+          "aq_station_id": "Air quality station",
+          "pollen_station_id": "Pollen monitoring station",
+          "marine_buoy_id": "Marine buoy / sea station",
+          "bathing_station_id": "Bathing water point"
+        }
       }
     }
   },
