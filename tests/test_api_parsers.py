@@ -184,6 +184,11 @@ class TestArpaeParsers(unittest.TestCase):
         self.assertEqual(aq.traffic_status, "rosso")
         self.assertEqual(aq.dust_episodes_year, 3)
 
+        # Cross-province station lookup: configured province is MO, but selected station is in BO
+        aq_cross = parse_air_quality(qa_bol, traffic, dust, "MO", "7000001")
+        self.assertEqual(aq_cross.station_id, "7000001")
+        self.assertEqual(aq_cross.pm10, 55.0)
+
     def test_parse_hydro_reading(self) -> None:
         readings = [
             {"station_id": "5570", "reftime": "Tue, 01 Dec 2026 11:00:00 GMT", "value": 2.4},

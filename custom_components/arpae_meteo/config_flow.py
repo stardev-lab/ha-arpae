@@ -12,6 +12,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -342,7 +345,15 @@ class ArpaeOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_SCAN_INTERVAL,
                     default=self._val(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN),
-                ): vol.All(vol.Coerce(int), vol.Range(min=5, max=120)),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=5,
+                        max=120,
+                        step=5,
+                        unit_of_measurement="min",
+                        mode=NumberSelectorMode.SLIDER,
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

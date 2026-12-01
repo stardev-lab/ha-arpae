@@ -41,7 +41,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni ARPAe Emilia-Romagna",
+        "title": "Opzioni ARPAe Emilia-Romagna (1/2)",
+        "description": "Modifica fascia, sottozona allerta, moduli attivi e intervallo. Clicca Invia per passare alla scelta delle stazioni ARPAe (passo 2/2).",
         "data": {
           "terrain_zone": "Fascia territoriale",
           "alert_zone": "Sottozona Allerta Meteo ER",

@@ -41,7 +41,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "ARPAe Emilia-Romagna Options",
+        "title": "ARPAe Emilia-Romagna Options (1/2)",
+        "description": "Edit terrain zone, alert sub-zone, active modules, and refresh interval. Click Submit to review or change your ARPAe stations (step 2/2).",
         "data": {
           "terrain_zone": "Terrain zone",
           "alert_zone": "Allerta Meteo ER sub-zone",

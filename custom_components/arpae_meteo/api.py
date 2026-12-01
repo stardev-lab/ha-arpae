@@ -513,16 +513,27 @@ def parse_air_quality(
 
     row: dict[str, Any] = {}
     if isinstance(bulletin_item, dict):
-        prov_entries = bulletin_item.get(prov_lower)
-        if isinstance(prov_entries, list) and prov_entries:
+        # 1. Search across ALL provinces by exact station_id (supports nearby cross-province stations)
+        for key, prov_entries in bulletin_item.items():
+            if key.startswith("_") or not isinstance(prov_entries, list) or not prov_entries:
+                continue
             latest_ver = prov_entries[-1]
-            rows = latest_ver.get("data") or []
-            for r in rows:
+            if not isinstance(latest_ver, dict):
+                continue
+            for r in latest_ver.get("data") or []:
                 if str(r.get("idstazione")) == str(station_id):
                     row = r
                     break
-            if not row and rows:
-                row = rows[0]
+            if row:
+                break
+        # 2. Fallback to first station in configured province if station_id not in daily bulletin
+        if not row:
+            prov_entries = bulletin_item.get(prov_lower)
+            if isinstance(prov_entries, list) and prov_entries:
+                latest_ver = prov_entries[-1]
+                rows = (latest_ver.get("data") or []) if isinstance(latest_ver, dict) else []
+                if rows:
+                    row = rows[0]
 
     resolved_name = station_name or str(row.get("stazione") or station_id)
 
@@ -925,7 +936,7 @@ class ArpaeApiClient:
             )
         )
         data = await self._get_json(
-            f"{ENDPOINT_STAZIONI_ANAGRAFICA}?projection={proj}&max_results=1000"
+            f"{ENDPOINT_METEO_OSSERVATI}?projection={proj}&max_results=1000"
         )
         stations: list[StationInfo] = []
         for item in data.get("_items") or []:

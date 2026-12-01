@@ -3,6 +3,14 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-01
+
+### Corretto e Migliorato
+- **Slider intervallo di aggiornamento**: sostituito con `NumberSelector` nativo di Home Assistant, ora mostra il valore numerico attuale e l'unità `min`.
+- **Centraline Qualità Aria fuori provincia**: la ricerca nei bollettini QA ora scansiona tutte le 9 province, permettendo di scegliere centraline vicine anche oltre il confine provinciale.
+- **Solo stazioni meteo attive**: il selettore stazioni meteo filtra ora le 615 stazioni realmente attive in `meteo_osservati`.
+- **Chiarezza Options Flow**: aggiunta l'indicazione esplicita passo `1/2` → `2/2` nelle traduzioni IT/EN.
+
 ## [0.1.1] - 2026-12-01
 
 ### Migliorato
