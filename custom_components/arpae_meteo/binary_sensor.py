@@ -130,6 +130,13 @@ class ArpaeBinarySensorEntity(ArpaeEntity, BinarySensorEntity):
         category = MODULE_FLAG_TO_CATEGORY.get(description.module_flag, "meteo")
         super().__init__(coordinator, description.key, device_category=category)
         self.entity_description = description
+        if category == "hydro":
+            station_name = (
+                coordinator.data.hydro.station_name
+                if coordinator.data and coordinator.data.hydro and coordinator.data.hydro.station_name
+                else "ARPAe"
+            )
+            self._attr_translation_placeholders = {"station": station_name}
 
     @property
     def is_on(self) -> bool | None:

@@ -190,6 +190,28 @@ class TestCoordinatorAndEntities(unittest.TestCase):
             sensors_by_key["river_level"]._attr_device_info["model"],
             "Stazione: Reno",
         )
+        # Verify contextual configuration_url per category
+        self.assertEqual(
+            sensors_by_key["river_level"]._attr_device_info["configuration_url"],
+            "https://allertameteo.regione.emilia-romagna.it/livello-idrometrico",
+        )
+        self.assertEqual(
+            sensors_by_key["pm10"]._attr_device_info["configuration_url"],
+            "https://www.arpae.it/it/temi-ambientali/aria/dati-qualita-aria",
+        )
+        self.assertEqual(
+            sensors_by_key["alert_level"]._attr_device_info["configuration_url"],
+            "https://allertameteo.regione.emilia-romagna.it/allerte-e-bollettini",
+        )
+        # Verify dynamic river station placeholders on the 3 hydrology entities
+        self.assertEqual(
+            sensors_by_key["river_level"]._attr_translation_placeholders,
+            {"station": "Reno"},
+        )
+        self.assertEqual(
+            sensors_by_key["river_alert_level"]._attr_translation_placeholders,
+            {"station": "Reno"},
+        )
 
         # Binary sensors
         bins_by_key = {d.key: ArpaeBinarySensorEntity(coord, d) for d in BINARY_SENSORS}

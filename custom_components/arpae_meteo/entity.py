@@ -33,6 +33,16 @@ DEVICE_CATEGORY_META: dict[str, tuple[str, str]] = {
     "coastal": ("Mare e Balneazione", "Monitoraggio Marino e Balneazione"),
 }
 
+DEVICE_CATEGORY_URLS: dict[str, str] = {
+    "meteo": "https://www.arpae.it/it/temi-ambientali/meteo/dati-e-osservazioni",
+    "alerts": "https://allertameteo.regione.emilia-romagna.it/allerte-e-bollettini",
+    "air_quality": "https://www.arpae.it/it/temi-ambientali/aria/dati-qualita-aria",
+    "hydro": "https://allertameteo.regione.emilia-romagna.it/livello-idrometrico",
+    "pollen": "https://www.arpae.it/it/temi-ambientali/pollini/dati-pollini",
+    "uv_heatwave": "https://www.arpae.it/it/temi-ambientali/meteo",
+    "coastal": "https://www.arpae.it/it/temi-ambientali/balneazione",
+}
+
 MODULE_FLAG_TO_CATEGORY: dict[str | None, str] = {
     None: "meteo",
     CONF_ENABLE_ALERTS: "alerts",
@@ -117,7 +127,9 @@ class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
             "manufacturer": "ARPAe Emilia-Romagna",
             "model": model,
             "entry_type": DeviceEntryType.SERVICE,
-            "configuration_url": "https://www.arpae.it/it",
+            "configuration_url": DEVICE_CATEGORY_URLS.get(
+                device_category, "https://www.arpae.it/it"
+            ),
         }
         if via_device is not None:
             info_kwargs["via_device"] = via_device

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ha-arpae"
-version = "0.1.2"
+version = "0.2.0"
 description = "Home Assistant custom integration for ARPAe Emilia-Romagna weather, forecasts, alerts, radar, air quality, hydrology, pollen, UV/heatwaves and coastal/marine data."
 readme = "README.md"
 license = { text = "MIT" }

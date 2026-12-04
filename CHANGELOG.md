@@ -3,6 +3,13 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-04
+
+### Aggiunto e Migliorato
+- **Link `Visita` contestuali su ogni dispositivo**: il pulsante *Visita* di ciascun servizio apre ora la pagina dedicata su ARPAe / Allerta Meteo ER (Allerte e bollettini, Livello idrometrico, Dati stazioni meteo, Qualità dell'aria, Pollini, UV/Meteo, Balneazione).
+- **Nomi dinamici per i sensori di Idrometria**: i 3 sensori del dispositivo Idrometria includono ora il nome della stazione selezionata (es. *Livello fiume Modena Naviglio*, *Soglia fiume Modena Naviglio superata*, *Stato allerta Modena Naviglio*) mantenendo invariati gli `unique_id`.
+- **Mappa previsione UV migliorata**: sovrapposizione automatica dei confini delle 9 province dell'Emilia-Romagna, sigle dei capoluoghi (`PC..RN`) ad alto contrasto e pin rosso/bianco sulle coordinate GPS dell'istanza Home Assistant.
+
 ## [0.1.2] - 2026-12-01
 
 ### Corretto e Migliorato
