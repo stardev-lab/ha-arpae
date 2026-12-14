@@ -459,31 +459,32 @@ def parse_icon2i_hourly(payload: dict[str, Any]) -> list[HourlyForecastItem]:
 def parse_alerts(payload: dict[str, Any], zone_id: str) -> AlertData:
     """Parse `allertameteo.regione.emilia-romagna.it/o/get-stato-allerta`."""
     zone = zone_id.upper()
-    zone_data = payload.get(zone) or {}
+    zone_data = payload.get(zone)
     hazards: dict[str, str] = {}
-    max_rank = 0
-    overall = "green"
+    overall: str | None = None
 
-    hazard_keys = (
-        "idraulica",
-        "idrogeologica",
-        "temporali",
-        "vento",
-        "temperature_estreme",
-        "neve",
-        "ghiaccio_pioggia_gela",
-        "stato_mare",
-        "mareggiate",
-    )
-    for k in hazard_keys:
-        val = zone_data.get(k)
-        if isinstance(val, str) and val.lower() in ALERT_LEVEL_RANK:
-            lvl = val.lower()
-            hazards[k] = lvl
-            rank = ALERT_LEVEL_RANK[lvl]
-            if rank > max_rank:
-                max_rank = rank
-                overall = lvl
+    if isinstance(zone_data, dict):
+        max_rank = -1
+        hazard_keys = (
+            "idraulica",
+            "idrogeologica",
+            "temporali",
+            "vento",
+            "temperature_estreme",
+            "neve",
+            "ghiaccio_pioggia_gela",
+            "stato_mare",
+            "mareggiate",
+        )
+        for k in hazard_keys:
+            val = zone_data.get(k)
+            if isinstance(val, str) and val.lower() in ALERT_LEVEL_RANK:
+                lvl = val.lower()
+                hazards[k] = lvl
+                rank = ALERT_LEVEL_RANK[lvl]
+                if rank > max_rank:
+                    max_rank = rank
+                    overall = lvl
 
     link = str(payload.get("link") or "")
     pdf_url = f"{ALLERTA_ER_BASE}{link}" if link.startswith("/") else link
@@ -626,14 +627,17 @@ def parse_hydro_reading(
                 s3 = t3 if t3 and t3 > 0 else None
                 break
 
-    alert_level = "green"
-    if level_m is not None:
+    alert_level: str | None = None
+    has_thresholds = any(t is not None for t in (s1, s2, s3))
+    if level_m is not None and has_thresholds:
         if s3 is not None and level_m >= s3:
             alert_level = "red"
         elif s2 is not None and level_m >= s2:
             alert_level = "orange"
         elif s1 is not None and level_m >= s1:
             alert_level = "yellow"
+        else:
+            alert_level = "green"
 
     return HydroData(
         station_id=str(station_id),
@@ -1162,56 +1166,48 @@ class ArpaeApiClient:
         self, station_id: str, station_name: str = ""
     ) -> HydroData:
         readings: list[dict[str, Any]] = []
-        try:
-            item = await self._get_json(f"{ENDPOINT_METEO_OSSERVATI}/{quote(str(station_id))}")
-            dati = item.get("dati") or {}
-            if isinstance(dati, dict):
-                for day_key in sorted(dati.keys(), reverse=True):
-                    day_d = dati.get(day_key) or {}
-                    if not isinstance(day_d, dict):
+        item = await self._get_json(f"{ENDPOINT_METEO_OSSERVATI}/{quote(str(station_id))}")
+        dati = item.get("dati") or {}
+        if isinstance(dati, dict):
+            for day_key in sorted(dati.keys(), reverse=True):
+                day_d = dati.get(day_key) or {}
+                if not isinstance(day_d, dict):
+                    continue
+                for hour_key in sorted(day_d.keys(), reverse=True):
+                    vals = day_d.get(hour_key) or {}
+                    if not isinstance(vals, dict):
                         continue
-                    for hour_key in sorted(day_d.keys(), reverse=True):
-                        vals = day_d.get(hour_key) or {}
-                        if not isinstance(vals, dict):
-                            continue
-                        val = None
-                        for h_key in (
-                            "livello_idro",
-                            "livello_idrometrico",
-                            "livello_idrometrico_istantaneo",
-                        ):
-                            if vals.get(h_key) is not None:
-                                val = vals.get(h_key)
-                                break
-                        if val is not None:
-                            try:
-                                dt = datetime.strptime(
-                                    f"{day_key}{hour_key}", "%Y%m%d%H%M"
-                                ).replace(tzinfo=UTC)
-                                reftime = dt.strftime("%a, %d %b %Y %H:%M:%S GMT")
-                            except ValueError:
-                                reftime = ""
-                            readings.append(
-                                {
-                                    "station_id": str(station_id),
-                                    "reftime": reftime,
-                                    "value": val,
-                                }
-                            )
-                            if len(readings) >= 2:
-                                break
-                    if len(readings) >= 2:
-                        break
-        except ArpaeApiError as err:
-            _LOGGER.debug("Hydro station %s meteo_osservati lookup failed: %s", station_id, err)
+                    val = None
+                    for h_key in (
+                        "livello_idro",
+                        "livello_idrometrico",
+                        "livello_idrometrico_istantaneo",
+                    ):
+                        if vals.get(h_key) is not None:
+                            val = vals.get(h_key)
+                            break
+                    if val is not None:
+                        try:
+                            dt = datetime.strptime(
+                                f"{day_key}{hour_key}", "%Y%m%d%H%M"
+                            ).replace(tzinfo=UTC)
+                            reftime = dt.strftime("%a, %d %b %Y %H:%M:%S GMT")
+                        except ValueError:
+                            reftime = ""
+                        readings.append(
+                            {
+                                "station_id": str(station_id),
+                                "reftime": reftime,
+                                "value": val,
+                            }
+                        )
+                        if len(readings) >= 2:
+                            break
+                if len(readings) >= 2:
+                    break
 
-        thresholds: list[dict[str, Any]] | None = None
-        try:
-            raw_t = await self._get_json(ENDPOINT_ALLERTA_IDRO_SOGLIE)
-            if isinstance(raw_t, list):
-                thresholds = raw_t
-        except ArpaeApiError as err:
-            _LOGGER.debug("Allerta ER hydro thresholds unavailable: %s", err)
+        raw_t = await self._get_json(ENDPOINT_ALLERTA_IDRO_SOGLIE)
+        thresholds: list[dict[str, Any]] | None = raw_t if isinstance(raw_t, list) else None
 
         return parse_hydro_reading(readings, thresholds, station_id, station_name)
 

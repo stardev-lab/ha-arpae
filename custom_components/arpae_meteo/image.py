@@ -191,7 +191,13 @@ class ArpaeRadarImageEntity(ArpaeEntity, ImageEntity):
     def __init__(
         self, hass: HomeAssistant, coordinator: ArpaeDataUpdateCoordinator
     ) -> None:
-        ArpaeEntity.__init__(self, coordinator, "weather_radar", device_category="meteo")
+        ArpaeEntity.__init__(
+            self,
+            coordinator,
+            "weather_radar",
+            device_category="meteo",
+            module_key="radar",
+        )
         ImageEntity.__init__(self, hass)
         self._last_valid_at: str | None = None
         self._cached_png: bytes | None = None

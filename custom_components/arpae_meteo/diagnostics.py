@@ -5,17 +5,25 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import (
+    CONF_LATITUDE,
+    CONF_LOCATION_NAME,
+    CONF_LONGITUDE,
+    DOMAIN,
+)
 from .coordinator import ArpaeDataUpdateCoordinator
+
+TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE, CONF_LOCATION_NAME, "title"}
 
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
-    """Return diagnostics for a config entry (stripping binary image payloads)."""
+    """Return diagnostics for a config entry (redacting home location and stripping binaries)."""
     coordinator: ArpaeDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     data_dict = asdict(coordinator.data)
     if data_dict.get("radar"):
@@ -31,11 +39,15 @@ async def async_get_config_entry_diagnostics(
             and coordinator.data.uv_heatwave.uv_image_bytes
             else None
         )
-    return {
-        "entry": {
+    entry_info = async_redact_data(
+        {
             "title": entry.title,
             "data": dict(entry.data),
             "options": dict(entry.options),
         },
+        TO_REDACT,
+    )
+    return {
+        "entry": entry_info,
         "data": data_dict,
     }

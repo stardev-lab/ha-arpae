@@ -43,7 +43,9 @@ BINARY_SENSORS: tuple[ArpaeBinarySensorDescription, ...] = (
         device_class=BinarySensorDeviceClass.SAFETY,
         module_flag=CONF_ENABLE_ALERTS,
         is_on_fn=lambda d: (
-            d.alerts.overall_level != "green" if d.alerts else None
+            d.alerts.overall_level != "green"
+            if d.alerts and d.alerts.overall_level is not None
+            else None
         ),
     ),
     ArpaeBinarySensorDescription(
@@ -52,7 +54,9 @@ BINARY_SENSORS: tuple[ArpaeBinarySensorDescription, ...] = (
         device_class=BinarySensorDeviceClass.SAFETY,
         module_flag=CONF_ENABLE_HYDRO,
         is_on_fn=lambda d: (
-            d.hydro.alert_level != "green" if d.hydro else None
+            d.hydro.alert_level != "green"
+            if d.hydro and d.hydro.alert_level is not None
+            else None
         ),
     ),
     ArpaeBinarySensorDescription(

@@ -51,6 +51,7 @@ from .const import (
 from .models import ArpaeCoordinatorData
 
 _LOGGER = logging.getLogger(__name__)
+MAX_CONSECUTIVE_FAILURES = 2
 
 
 class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
@@ -65,6 +66,7 @@ class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
         self.entry = entry
         self.client = client or ArpaeApiClient(async_get_clientsession(hass))
         self._last_fetch: dict[str, float] = {}
+        self._consecutive_failures: dict[str, int] = {}
         self._cached = ArpaeCoordinatorData()
 
         scan_min = int(
@@ -87,8 +89,25 @@ class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
         return self.entry.data.get(key, default)
 
     def _is_due(self, module: str, min_interval_sec: int, now: float) -> bool:
+        if self._consecutive_failures.get(module, 0) > 0:
+            return True
         last = self._last_fetch.get(module)
         return last is None or (now - last) >= min_interval_sec
+
+    def is_module_available(self, module: str | None) -> bool:
+        """Return False when a module has no data or keeps failing consecutively."""
+        if not module:
+            return True
+        if module == "weather":
+            return self.is_module_available("observation") or self.is_module_available(
+                "bulletin"
+            )
+        failures = self._consecutive_failures.get(module, 0)
+        if failures >= MAX_CONSECUTIVE_FAILURES:
+            return False
+        if failures > 0 and getattr(self._cached, module, None) is None:
+            return False
+        return True
 
     async def _async_update_data(self) -> ArpaeCoordinatorData:
         now = time.monotonic()
@@ -169,10 +188,25 @@ class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
             for mod, res in zip(tasks.keys(), results, strict=True):
                 if isinstance(res, Exception):
                     errors[mod] = str(res)
-                    _LOGGER.warning("ARPAe module '%s' update failed: %s", mod, res)
+                    self._consecutive_failures[mod] = (
+                        self._consecutive_failures.get(mod, 0) + 1
+                    )
+                    if self._consecutive_failures[mod] >= MAX_CONSECUTIVE_FAILURES:
+                        setattr(
+                            self._cached,
+                            mod,
+                            [] if mod == "hourly_forecast" else None,
+                        )
+                    _LOGGER.warning(
+                        "ARPAe module '%s' update failed (%d consecutive): %s",
+                        mod,
+                        self._consecutive_failures[mod],
+                        res,
+                    )
                 else:
                     setattr(self._cached, mod, res)
                     self._last_fetch[mod] = now
+                    self._consecutive_failures[mod] = 0
 
         self._cached.last_errors = errors
 

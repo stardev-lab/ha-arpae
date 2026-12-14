@@ -507,7 +507,13 @@ class ArpaeSensorEntity(ArpaeEntity, SensorEntity):
         description: ArpaeSensorDescription,
     ) -> None:
         category = MODULE_FLAG_TO_CATEGORY.get(description.module_flag, "meteo")
-        super().__init__(coordinator, description.key, device_category=category)
+        module_key = "bulletin" if description.key == "weather_bulletin" else None
+        super().__init__(
+            coordinator,
+            description.key,
+            device_category=category,
+            module_key=module_key,
+        )
         self.entity_description = description
         if category == "hydro":
             station_name = (

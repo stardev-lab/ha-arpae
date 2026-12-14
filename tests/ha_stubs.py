@@ -31,6 +31,7 @@ def install_ha_stubs() -> None:
     ent_plat = _mod("homeassistant.helpers.entity_platform")
     coord_mod = _mod("homeassistant.helpers.update_coordinator")
     components = _mod("homeassistant.components")
+    diag_mod = _mod("homeassistant.components.diagnostics")
     weather_mod = _mod("homeassistant.components.weather")
     sensor_mod = _mod("homeassistant.components.sensor")
     bin_mod = _mod("homeassistant.components.binary_sensor")
@@ -111,6 +112,20 @@ def install_ha_stubs() -> None:
         def __init__(self, coordinator: T) -> None:
             self.coordinator = coordinator
             self.hass = getattr(coordinator, "hass", None)
+
+        @property
+        def available(self) -> bool:
+            return True
+
+    def async_redact_data(data: Any, to_redact: set[str]) -> Any:
+        if isinstance(data, dict):
+            return {
+                k: "**REDACTED**" if k in to_redact else async_redact_data(v, to_redact)
+                for k, v in data.items()
+            }
+        return data
+
+    diag_mod.async_redact_data = async_redact_data
 
     coord_mod.DataUpdateCoordinator = DataUpdateCoordinator
     coord_mod.CoordinatorEntity = CoordinatorEntity

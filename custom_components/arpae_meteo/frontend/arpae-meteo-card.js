@@ -3,6 +3,8 @@
  * Zero external dependencies; auto-registered by the integration.
  */
 
+const PLATFORM = "arpae_meteo";
+
 const CONDITION_ICONS = {
   sunny: "mdi:weather-sunny",
   "clear-night": "mdi:weather-night",
@@ -28,6 +30,29 @@ const ALERT_COLORS = {
   rosso: "#c62828",
 };
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeColor(level, fallback = "#757575") {
+  const key = String(level ?? "").toLowerCase();
+  return ALERT_COLORS[key] || fallback;
+}
+
+function safeImageUrl(url) {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") || trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return escapeHtml(trimmed);
+  }
+  return null;
+}
+
 class ArpaeMeteoCard extends HTMLElement {
   constructor() {
     super();
@@ -44,11 +69,18 @@ class ArpaeMeteoCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    const weatherEntity = Object.keys(hass?.states || {}).find((id) =>
-      id.startsWith("weather.arpae_")
-    );
+    let weatherEntity = null;
+    if (hass?.entities) {
+      const match = Object.values(hass.entities).find(
+        (e) => e?.platform === PLATFORM && e?.entity_id?.startsWith("weather.")
+      );
+      weatherEntity = match?.entity_id || null;
+    }
+    if (!weatherEntity && hass?.states) {
+      weatherEntity = Object.keys(hass.states).find((id) => id.startsWith("weather."));
+    }
     return {
-      entity: weatherEntity || "weather.arpae_bologna",
+      entity: weatherEntity || "weather.arpae_bologna_meteo",
       show_alerts: true,
       show_details: true,
       show_forecast: true,
@@ -63,7 +95,7 @@ class ArpaeMeteoCard extends HTMLElement {
 
   setConfig(config) {
     if (!config || !config.entity) {
-      throw new Error("Please specify a weather entity (e.g. weather.arpae_bologna)");
+      throw new Error("Please specify a weather entity (e.g. weather.arpae_bologna_meteo)");
     }
     this._config = {
       show_alerts: true,
@@ -123,24 +155,52 @@ class ArpaeMeteoCard extends HTMLElement {
     }
   }
 
-  _locationSlug() {
-    const ent = (this._config.entity || "").replace(/^weather\./, "");
-    // Strip trailing "_meteo" if present from multi-device naming
-    return ent.replace(/_meteo$/, "");
+  _getRelatedDeviceIds() {
+    const ids = new Set();
+    const entities = this._hass?.entities;
+    const devices = this._hass?.devices;
+    const weatherMeta = entities?.[this._config.entity];
+    const hubDeviceId = weatherMeta?.device_id;
+    if (!hubDeviceId) return ids;
+
+    ids.add(hubDeviceId);
+    if (devices) {
+      for (const dev of Object.values(devices)) {
+        if (dev && (dev.id === hubDeviceId || dev.via_device_id === hubDeviceId)) {
+          ids.add(dev.id);
+        }
+      }
+    }
+    return ids;
   }
 
-  _stateObj(domain, suffix) {
+  _stateObj(domain, translationKey) {
     if (!this._hass) return null;
-    const slug = this._locationSlug();
-    // 1. Direct match (legacy single-device or same device)
-    const direct = this._hass.states[`${domain}.${slug}_${suffix}`];
-    if (direct) return direct;
-    // 2. Multi-device match: <domain>.<slug>_<category>_<suffix>
-    const prefix = `${domain}.${slug}_`;
-    const end = `_${suffix}`;
-    for (const key of Object.keys(this._hass.states)) {
-      if (key.startsWith(prefix) && key.endsWith(end)) {
-        return this._hass.states[key];
+    const entities = this._hass.entities;
+    if (entities) {
+      const relatedDevices = this._getRelatedDeviceIds();
+      const prefix = `${domain}.`;
+      let fallbackEntityId = null;
+
+      for (const meta of Object.values(entities)) {
+        if (
+          !meta ||
+          meta.platform !== PLATFORM ||
+          meta.translation_key !== translationKey ||
+          !meta.entity_id?.startsWith(prefix)
+        ) {
+          continue;
+        }
+        if (relatedDevices.size > 0) {
+          if (relatedDevices.has(meta.device_id)) {
+            return this._hass.states[meta.entity_id] || null;
+          }
+        } else if (!fallbackEntityId) {
+          fallbackEntityId = meta.entity_id;
+        }
+      }
+      if (fallbackEntityId) {
+        return this._hass.states[fallbackEntityId] || null;
       }
     }
     return null;
@@ -150,19 +210,20 @@ class ArpaeMeteoCard extends HTMLElement {
     if (val === undefined || val === null || val === "unknown" || val === "unavailable") {
       return "—";
     }
-    return `${val}${unit}`;
+    return escapeHtml(`${val}${unit}`);
   }
 
   _render() {
     if (!this._hass || !this._config.entity) return;
     const weather = this._hass.states[this._config.entity];
     if (!weather) {
-      this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">Entity not found: ${this._config.entity}</div></ha-card>`;
+      this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">Entity not found: ${escapeHtml(this._config.entity)}</div></ha-card>`;
       return;
     }
 
     const attrs = weather.attributes || {};
-    const title = this._config.name || attrs.friendly_name || "ARPAe Meteo";
+    const title = escapeHtml(this._config.name || attrs.friendly_name || "ARPAe Meteo");
+    const weatherStation = escapeHtml(attrs.weather_station || "Emilia-Romagna");
     const condIcon = CONDITION_ICONS[weather.state] || "mdi:weather-partly-cloudy";
 
     const alertSensor = this._stateObj("sensor", "alert_level");
@@ -179,37 +240,49 @@ class ArpaeMeteoCard extends HTMLElement {
     const bathing = this._stateObj("sensor", "bathing_water_quality");
     const radar = this._stateObj("image", "weather_radar");
 
-    const alertLevel = (alertSensor?.state || attrs.alert_level || "green").toLowerCase();
-    const alertColor = ALERT_COLORS[alertLevel] || "#2e7d32";
+    const rawAlertState = alertSensor?.state ?? attrs.alert_level;
+    const alertKnown =
+      rawAlertState && rawAlertState !== "unknown" && rawAlertState !== "unavailable";
+    const alertLevelText = alertKnown ? escapeHtml(String(rawAlertState).toUpperCase()) : "—";
+    const alertColor = safeColor(alertKnown ? rawAlertState : "");
 
-    const forecastHtml = this._config.show_forecast && this._dailyForecast.length
-      ? `<div class="section">
+    const forecastHtml =
+      this._config.show_forecast && this._dailyForecast.length
+        ? `<div class="section">
           <div class="forecast-grid">
-            ${this._dailyForecast.slice(0, 7).map((f) => {
-              const dt = new Date(f.datetime);
-              const day = dt.toLocaleDateString("it-IT", { weekday: "short", day: "numeric" });
-              const ic = CONDITION_ICONS[f.condition] || "mdi:weather-partly-cloudy";
-              const hi = f.temperature ?? f.native_temperature;
-              const lo = f.templow ?? f.native_templow;
-              return `<div class="fc-item">
+            ${this._dailyForecast
+              .slice(0, 7)
+              .map((f) => {
+                const dt = new Date(f.datetime);
+                const day = escapeHtml(
+                  dt.toLocaleDateString("it-IT", { weekday: "short", day: "numeric" })
+                );
+                const ic = CONDITION_ICONS[f.condition] || "mdi:weather-partly-cloudy";
+                const hi = f.temperature ?? f.native_temperature;
+                const lo = f.templow ?? f.native_templow;
+                return `<div class="fc-item">
                 <div class="fc-day">${day}</div>
                 <ha-icon icon="${ic}"></ha-icon>
                 <div class="fc-temp"><b>${this._fmt(hi, "°")}</b> / ${this._fmt(lo, "°")}</div>
               </div>`;
-            }).join("")}
+              })
+              .join("")}
           </div>
         </div>`
-      : "";
+        : "";
 
-    const alertsHtml = this._config.show_alerts && alertSensor
-      ? `<div class="alert-bar" style="border-left: 4px solid ${alertColor};">
+    const alertZone = escapeHtml(alertSensor?.attributes?.zone_id || "");
+    const alertTitle = escapeHtml(alertSensor?.attributes?.title || "");
+    const alertsHtml =
+      this._config.show_alerts && alertSensor
+        ? `<div class="alert-bar" style="border-left: 4px solid ${alertColor};">
           <span class="dot" style="background:${alertColor}"></span>
           <div>
-            <strong>Allerta ER (${alertSensor.attributes?.zone_id || ""}): ${alertLevel.toUpperCase()}</strong>
-            <div class="sub">${alertSensor.attributes?.title || ""}</div>
+            <strong>Allerta ER (${alertZone}): ${alertLevelText}</strong>
+            <div class="sub">${alertTitle}</div>
           </div>
         </div>`
-      : "";
+        : "";
 
     const detailsHtml = this._config.show_details
       ? `<div class="metrics">
@@ -220,41 +293,56 @@ class ArpaeMeteoCard extends HTMLElement {
         </div>`
       : "";
 
-    const aqHtml = this._config.show_air_quality && (pm10 || traffic)
-      ? `<div class="section">
-          <div class="sec-title">Qualità Aria & Traffico</div>
+    const trafficColor = safeColor(traffic?.state, "#888");
+    const aqHtml =
+      this._config.show_air_quality && (pm10 || pm25 || no2 || o3 || traffic)
+        ? `<div class="section">
+          <div class="sec-title">Qualità Aria &amp; Traffico</div>
           <div class="pills">
             ${pm10 ? `<span class="pill">PM10: <b>${this._fmt(pm10.state, " µg/m³")}</b></span>` : ""}
             ${pm25 ? `<span class="pill">PM2.5: <b>${this._fmt(pm25.state, " µg/m³")}</b></span>` : ""}
             ${no2 ? `<span class="pill">NO₂: <b>${this._fmt(no2.state, " µg/m³")}</b></span>` : ""}
             ${o3 ? `<span class="pill">O₃: <b>${this._fmt(o3.state, " µg/m³")}</b></span>` : ""}
-            ${traffic ? `<span class="pill" style="border-color:${ALERT_COLORS[traffic.state] || '#888'}">Traffico: <b>${traffic.state}</b></span>` : ""}
+            ${traffic ? `<span class="pill" style="border-color:${trafficColor}">Traffico: <b>${this._fmt(traffic.state)}</b></span>` : ""}
           </div>
         </div>`
-      : "";
+        : "";
 
-    const hydroHtml = this._config.show_hydro && river
-      ? `<div class="section">
-          <div class="sec-title">Idrometria — ${river.attributes?.station || "Fiume"}</div>
+    const riverStation = escapeHtml(river?.attributes?.station || "Fiume");
+    const riverAlertLevel = river?.attributes?.alert_level;
+    const riverColor = safeColor(riverAlertLevel);
+    const hydroHtml =
+      this._config.show_hydro && river
+        ? `<div class="section">
+          <div class="sec-title">Idrometria — ${riverStation}</div>
           <div class="pills">
             <span class="pill">Livello: <b>${this._fmt(river.state, " m")}</b></span>
             <span class="pill">Trend: <b>${this._fmt(river.attributes?.trend)}</b></span>
-            <span class="pill" style="border-color:${ALERT_COLORS[river.attributes?.alert_level] || '#2e7d32'}">Stato: <b>${river.attributes?.alert_level || "green"}</b></span>
+            <span class="pill" style="border-color:${riverColor}">Stato: <b>${this._fmt(riverAlertLevel)}</b></span>
           </div>
         </div>`
-      : "";
+        : "";
 
-    const pollenHtml = this._config.show_pollen && pollen
-      ? `<div class="section">
-          <div class="sec-title">Pollini — ${pollen.attributes?.station || ""}</div>
-          <div class="sub">Livello: <b>${pollen.state}</b> ${pollen.attributes?.dominant_family ? `(${pollen.attributes.dominant_family})` : ""}</div>
-          ${pollen.attributes?.summary ? `<div class="sub">${pollen.attributes.summary}</div>` : ""}
+    const pollenStation = escapeHtml(pollen?.attributes?.station || "");
+    const pollenFamily = pollen?.attributes?.dominant_family
+      ? `(${escapeHtml(pollen.attributes.dominant_family)})`
+      : "";
+    const pollenSummary = pollen?.attributes?.summary
+      ? `<div class="sub">${escapeHtml(pollen.attributes.summary)}</div>`
+      : "";
+    const pollenHtml =
+      this._config.show_pollen && pollen
+        ? `<div class="section">
+          <div class="sec-title">Pollini — ${pollenStation}</div>
+          <div class="sub">Livello: <b>${this._fmt(pollen.state)}</b> ${pollenFamily}</div>
+          ${pollenSummary}
         </div>`
-      : "";
+        : "";
 
-    const coastalHtml = this._config.show_coastal && (wave || seaTemp || tide || bathing)
-      ? `<div class="section">
-          <div class="sec-title">Mare & Balneazione</div>
+    const coastalHtml =
+      this._config.show_coastal && (wave || seaTemp || tide || bathing)
+        ? `<div class="section">
+          <div class="sec-title">Mare &amp; Balneazione</div>
           <div class="pills">
             ${wave ? `<span class="pill">Onde: <b>${this._fmt(wave.state, " m")}</b></span>` : ""}
             ${seaTemp ? `<span class="pill">T. Mare: <b>${this._fmt(seaTemp.state, "°C")}</b></span>` : ""}
@@ -262,21 +350,24 @@ class ArpaeMeteoCard extends HTMLElement {
             ${bathing ? `<span class="pill">Balneazione: <b>${this._fmt(bathing.state)}</b></span>` : ""}
           </div>
         </div>`
-      : "";
+        : "";
 
-    const radarHtml = this._config.show_radar && radar?.attributes?.entity_picture
-      ? `<div class="section">
+    const radarSrc = safeImageUrl(radar?.attributes?.entity_picture);
+    const radarHtml =
+      this._config.show_radar && radarSrc
+        ? `<div class="section">
           <div class="sec-title">Radar Precipitazioni ARPAe</div>
-          <img class="radar" src="${radar.attributes.entity_picture}" alt="Radar ARPAe" />
+          <img class="radar" src="${radarSrc}" alt="Radar ARPAe" />
         </div>`
-      : "";
+        : "";
 
-    const bulletinHtml = this._config.show_bulletin && attrs.summary_sky
-      ? `<div class="section">
+    const bulletinHtml =
+      this._config.show_bulletin && attrs.summary_sky
+        ? `<div class="section">
           <div class="sec-title">Bollettino Regionale</div>
-          <div class="sub">${attrs.summary_sky}</div>
+          <div class="sub">${escapeHtml(attrs.summary_sky)}</div>
         </div>`
-      : "";
+        : "";
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -303,7 +394,7 @@ class ArpaeMeteoCard extends HTMLElement {
         <div class="header">
           <div>
             <div class="title">${title}</div>
-            <div class="sub">${attrs.weather_station || "Emilia-Romagna"}</div>
+            <div class="sub">${weatherStation}</div>
           </div>
           <div class="temp-box">
             <ha-icon icon="${condIcon}" style="--mdc-icon-size: 36px;"></ha-icon>

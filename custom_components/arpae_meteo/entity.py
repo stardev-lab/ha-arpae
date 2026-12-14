@@ -92,6 +92,17 @@ def _resolve_device_subtitle(
     return fallback
 
 
+CATEGORY_TO_MODULE: dict[str, str] = {
+    "meteo": "observation",
+    "alerts": "alerts",
+    "air_quality": "air_quality",
+    "hydro": "hydro",
+    "pollen": "pollen",
+    "uv_heatwave": "uv_heatwave",
+    "coastal": "coastal",
+}
+
+
 class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
     """Shared base entity for all ARPAe platforms."""
 
@@ -103,11 +114,13 @@ class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
         coordinator: ArpaeDataUpdateCoordinator,
         unique_suffix: str,
         device_category: str = "meteo",
+        module_key: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         entry = coordinator.entry
         location = entry.data.get(CONF_LOCATION_NAME) or entry.title or INTEGRATION_NAME
         self._attr_unique_id = f"{entry.entry_id}_{unique_suffix}"
+        self._module_key = module_key or CATEGORY_TO_MODULE.get(device_category)
 
         label, default_model = DEVICE_CATEGORY_META.get(
             device_category, DEVICE_CATEGORY_META["meteo"]
@@ -135,3 +148,10 @@ class ArpaeEntity(CoordinatorEntity[ArpaeDataUpdateCoordinator]):
             info_kwargs["via_device"] = via_device
 
         self._attr_device_info = DeviceInfo(**info_kwargs)
+
+    @property
+    def available(self) -> bool:
+        """Return True if coordinator and this entity's module are available."""
+        return super().available and self.coordinator.is_module_available(
+            self._module_key
+        )

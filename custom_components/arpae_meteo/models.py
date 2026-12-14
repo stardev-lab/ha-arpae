@@ -97,7 +97,7 @@ class AlertData:
     emission: str = ""
     title: str = ""
     pdf_url: str = ""
-    overall_level: str = "green"  # green | yellow | orange | red
+    overall_level: str | None = None  # green | yellow | orange | red | None (unknown)
     hazards: dict[str, str] = field(default_factory=dict)
 
 
@@ -137,7 +137,7 @@ class HydroData:
     threshold_1: float | None = None
     threshold_2: float | None = None
     threshold_3: float | None = None
-    alert_level: str = "green"  # green | yellow | orange | red
+    alert_level: str | None = None  # green | yellow | orange | red | None (unknown)
 
 
 @dataclass(slots=True)

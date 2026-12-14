@@ -226,6 +226,24 @@ class TestCoordinatorAndEntities(unittest.TestCase):
         radar_ent = ArpaeRadarImageEntity(hass, coord)
         self.assertEqual(asyncio.run(radar_ent.async_image()), b"PNGDATA")
 
+        # Failed pollen module must be unavailable (not stuck available with None/stale data)
+        self.assertFalse(sensors_by_key["pollen_level"].available)
+        self.assertTrue(sensors_by_key["river_level"].available)
+
+        # Diagnostics must redact latitude, longitude, location_name, and title
+        from custom_components.arpae_meteo.const import CONF_LOCATION_NAME, DOMAIN
+        from custom_components.arpae_meteo.diagnostics import (
+            async_get_config_entry_diagnostics,
+        )
+
+        entry.data[CONF_LOCATION_NAME] = "Casinalbo"
+        hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coord
+        diag = asyncio.run(async_get_config_entry_diagnostics(hass, entry))
+        self.assertEqual(diag["entry"]["title"], "**REDACTED**")
+        self.assertEqual(diag["entry"]["data"][CONF_LATITUDE], "**REDACTED**")
+        self.assertEqual(diag["entry"]["data"][CONF_LONGITUDE], "**REDACTED**")
+        self.assertEqual(diag["entry"]["data"][CONF_LOCATION_NAME], "**REDACTED**")
+
 
 if __name__ == "__main__":
     unittest.main()

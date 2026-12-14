@@ -45,7 +45,7 @@ class ArpaeWeatherEntity(ArpaeEntity, WeatherEntity):
     _attr_native_precipitation_unit = UnitOfPrecipitationDepth.MILLIMETERS
 
     def __init__(self, coordinator: ArpaeDataUpdateCoordinator) -> None:
-        super().__init__(coordinator, "weather")
+        super().__init__(coordinator, "weather", module_key="weather")
         features = WeatherEntityFeature.FORECAST_DAILY
         if coordinator._cfg(CONF_ENABLE_ICON2I_HOURLY, False):
             features |= WeatherEntityFeature.FORECAST_HOURLY

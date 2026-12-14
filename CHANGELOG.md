@@ -3,6 +3,15 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-14
+
+### Corretto (HACS Default Review)
+- **Sicurezza HTML nella Lovelace card**: escaping completo di tutti i valori interpolati (titoli, stazioni, allerte, pollini, bollettino, URL radar e colori) in `arpae-meteo-card.js`.
+- **Ricerca entità indipendente dalla lingua nella card**: sostituito il matching su suffissi inglesi con lookup tramite `hass.entities` e `hass.devices` su `platform`, `translation_key` e dispositivo — ora tutte le sezioni funzionano in italiano, inglese e anche su entità rinominate.
+- **Sensori di sicurezza (`alerts` e `hydro`) affidabili**: `parse_alerts` e `parse_hydro_reading` restituiscono `None` (`unknown`) quando mancano zona, letture o soglie; `async_get_hydro` non sopprime più gli errori HTTP; dopo fallimenti consecutivi il coordinator svuota il dato stantio e rende le entità del modulo `unavailable`.
+- **Privacy nella diagnostica**: redazione di `latitude`, `longitude`, `location_name` e `title` tramite `async_redact_data` in `diagnostics.py`.
+- **Licenza**: aggiunta la riga di copyright di `ha-arpav-meteo` (MIT) in `LICENSE`.
+
 ## [0.2.0] - 2026-12-04
 
 ### Aggiunto e Migliorato

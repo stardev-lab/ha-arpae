@@ -156,6 +156,11 @@ class TestArpaeParsers(unittest.TestCase):
         self.assertEqual(alert.hazards["temporali"], "yellow")
         self.assertTrue(alert.pdf_url.startswith("https://allertameteo.regione.emilia-romagna.it/"))
 
+        # Missing zone must return None (unknown), never "green"
+        missing = parse_alerts(payload, "Z9")
+        self.assertIsNone(missing.overall_level)
+        self.assertEqual(missing.hazards, {})
+
     def test_parse_air_quality(self) -> None:
         qa_bol = {
             "_id": "20261130",
@@ -201,6 +206,12 @@ class TestArpaeParsers(unittest.TestCase):
         self.assertEqual(hydro.level_m, 2.4)
         self.assertEqual(hydro.trend, "rising")
         self.assertEqual(hydro.alert_level, "orange")
+
+        # Missing reading or missing thresholds must return alert_level=None (unknown)
+        no_reading = parse_hydro_reading([], thresholds, "5570")
+        self.assertIsNone(no_reading.alert_level)
+        no_thresh = parse_hydro_reading(readings, [], "5570")
+        self.assertIsNone(no_thresh.alert_level)
 
     def test_parse_pollen(self) -> None:
         bol = {
