@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/stardev-lab/ha-arpae/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/stardev-lab/ha-arpae?label=Release&color=007A87"></a>
-  <a href="https://hacs.xyz/docs/faq/custom_repositories"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=stardev-lab&repository=ha-arpae&category=integration"><img alt="HACS Default" src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
   <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2025.1+" src="https://img.shields.io/badge/Home_Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-5CB85C"></a>
 </p>
@@ -41,10 +41,13 @@ Integrazione personalizzata per **[Home Assistant](https://www.home-assistant.io
 
 ## Installazione tramite HACS (consigliata)
 
-1. Apri **HACS → Integrazioni → menu ⋮ in alto a destra → Repository personalizzati**.
-2. Inserisci `https://github.com/stardev-lab/ha-arpae` e scegli categoria **Integrazione**.
-3. Clicca **Scarica** e **riavvia Home Assistant**.
-4. Vai in **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** e cerca **ARPAe Emilia-Romagna Meteo**.
+**ARPAe Emilia-Romagna Meteo** è disponibile nel catalogo ufficiale di **HACS**:
+
+[![Apri in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stardev-lab&repository=ha-arpae&category=integration)
+
+1. Apri **HACS** in Home Assistant e cerca **ARPAe Emilia-Romagna Meteo** (oppure clicca il pulsante sopra).
+2. Clicca **Scarica** e **riavvia Home Assistant**.
+3. Vai in **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** e cerca **ARPAe Emilia-Romagna Meteo**.
 
 ## Installazione manuale
 
