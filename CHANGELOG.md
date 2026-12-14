@@ -3,6 +3,11 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-14
+
+### Corretto
+- **Privacy nei log e nella diagnostica**: rimosse le query string (es. coordinate `latitude`/`longitude` di Open-Meteo ICON-2I) dagli URL e dai messaggi di eccezione in `api.py` (`_get_json` e `_get_bytes`), così che non compaiano mai né nei log di Home Assistant né in `last_errors` della diagnostica.
+
 ## [0.2.1] - 2026-12-14
 
 ### Corretto (HACS Default Review)

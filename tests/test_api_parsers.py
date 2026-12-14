@@ -10,6 +10,8 @@ from tests.ha_stubs import install_ha_stubs
 install_ha_stubs()
 
 from custom_components.arpae_meteo.api import (
+    _sanitize_error,
+    _sanitize_url,
     compute_apparent_temperature,
     compute_dew_point,
     detect_nearest_province,
@@ -35,6 +37,14 @@ class TestArpaeParsers(unittest.TestCase):
         self.assertIsNotNone(compute_dew_point(10.0, 80.0))
         self.assertLess(compute_apparent_temperature(2.0, 80.0, 25.0), 2.0)
         self.assertGreater(compute_apparent_temperature(32.0, 70.0, 5.0), 32.0)
+
+        # Ensure query strings (coordinates) are stripped from URLs and exception messages
+        raw_url = "https://api.open-meteo.com/v1/forecast?latitude=44.5960&longitude=10.8580&models=italia_meteo_arpae_icon_2i"
+        self.assertEqual(_sanitize_url(raw_url), "https://api.open-meteo.com/v1/forecast")
+        err_txt = _sanitize_error(RuntimeError(f"Connection failed for {raw_url}"))
+        self.assertNotIn("44.5960", err_txt)
+        self.assertNotIn("10.8580", err_txt)
+        self.assertIn("https://api.open-meteo.com/v1/forecast", err_txt)
 
     def test_parse_weather_observation(self) -> None:
         sample = {

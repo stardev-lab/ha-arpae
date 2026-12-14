@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import json
 import logging
 import math
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -893,6 +894,20 @@ def parse_radar(item: dict[str, Any]) -> RadarData:
 # ---------------------------------------------------------------------------
 
 
+_URL_QUERY_RE = re.compile(r"(https?://[^\s?'\"()]+)\?[^\s'\"()]*")
+
+
+def _sanitize_url(url: str) -> str:
+    """Strip query string from a URL so coordinates or parameters never leak into logs/diagnostics."""
+    return url.split("?", 1)[0]
+
+
+def _sanitize_error(err: Exception) -> str:
+    """Return an error summary with any URL query strings stripped."""
+    msg = _URL_QUERY_RE.sub(r"\1", str(err))
+    return f"{type(err).__name__}: {msg}" if msg else type(err).__name__
+
+
 class ArpaeApiClient:
     """Async client for ARPAe Emilia-Romagna, Allerta Meteo ER, and optional ICON-2I."""
 
@@ -901,27 +916,33 @@ class ArpaeApiClient:
 
     async def _get_json(self, url: str) -> Any:
         headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+        safe_url = _sanitize_url(url)
         try:
             async with self._session.get(
                 url, headers=headers, timeout=DEFAULT_TIMEOUT
             ) as resp:
                 if resp.status >= 400:
-                    raise ArpaeApiError(f"HTTP {resp.status} for {url}")
+                    raise ArpaeApiError(f"HTTP {resp.status} for {safe_url}")
                 return await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-            raise ArpaeApiError(f"Request failed for {url}: {err}") from err
+            raise ArpaeApiError(
+                f"Request failed for {safe_url}: {_sanitize_error(err)}"
+            ) from err
 
     async def _get_bytes(self, url: str) -> bytes:
         headers = {"User-Agent": USER_AGENT}
+        safe_url = _sanitize_url(url)
         try:
             async with self._session.get(
                 url, headers=headers, timeout=DEFAULT_TIMEOUT
             ) as resp:
                 if resp.status >= 400:
-                    raise ArpaeApiError(f"HTTP {resp.status} for {url}")
+                    raise ArpaeApiError(f"HTTP {resp.status} for {safe_url}")
                 return await resp.read()
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise ArpaeApiError(f"Binary request failed for {url}: {err}") from err
+            raise ArpaeApiError(
+                f"Binary request failed for {safe_url}: {_sanitize_error(err)}"
+            ) from err
 
     # --- Station Discovery (sorted by distance) ---
 
