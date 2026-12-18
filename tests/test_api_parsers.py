@@ -23,6 +23,7 @@ from custom_components.arpae_meteo.api import (
     parse_icon2i_hourly,
     parse_pollen,
     parse_radar,
+    parse_snow_reading,
     parse_uv_heatwave,
     parse_weather_bulletin,
     parse_weather_observation,
@@ -56,10 +57,11 @@ class TestArpaeParsers(unittest.TestCase):
                     "1130": {
                         "temperatura_istantanea_2m": 6.5,
                         "umidita_istantanea_2m": 70.0,
-                        "pressione_istantanea_2m": 1018.2,
+                        "pressione_atmosferica": 1018.2,
                         "velocita_vento_istantanea_10m": 2.5,
                         "direzione_vento_istantanea_10m": 180.0,
                         "precipitazione_cumulata_1h": 0.4,
+                        "radiazione_media_oraria_alto": 312.5,
                     },
                 }
             },
@@ -70,9 +72,23 @@ class TestArpaeParsers(unittest.TestCase):
         self.assertEqual(obs.temperature, 6.5)
         self.assertEqual(obs.humidity, 70.0)
         self.assertEqual(obs.pressure, 1018.2)
+        self.assertEqual(obs.solar_radiation, 312.5)
         self.assertEqual(obs.wind_speed_kmh, 9.0)
         self.assertEqual(obs.precipitation_1h, 0.4)
         self.assertIsNotNone(obs.dew_point)
+
+    def test_parse_snow_reading(self) -> None:
+        items = [
+            {"station_id": "5569", "reftime": "Fri, 18 Dec 2026 13:30:00 GMT", "value": 0.13},
+            {"station_id": "5509", "reftime": "Fri, 18 Dec 2026 13:30:00 GMT", "value": -0.02},
+        ]
+        s1 = parse_snow_reading(items, "5569", "Lago Scaffaiolo", 1794.0)
+        self.assertEqual(s1.snow_depth_cm, 13.0)
+        self.assertEqual(s1.station_name, "Lago Scaffaiolo")
+        self.assertEqual(s1.altitude_m, 1794.0)
+        # Tiny negative bare-ground sensor noise clamps cleanly to 0.0 cm
+        s2 = parse_snow_reading(items, "5509", "Febbio")
+        self.assertEqual(s2.snow_depth_cm, 0.0)
 
     def test_parse_weather_bulletin(self) -> None:
         sample = {

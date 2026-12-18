@@ -25,6 +25,7 @@ from .const import (
     CONF_ENABLE_ICON2I_HOURLY,
     CONF_ENABLE_POLLEN,
     CONF_ENABLE_RADAR,
+    CONF_ENABLE_SNOW,
     CONF_ENABLE_UV_HEATWAVE,
     CONF_HYDRO_STATION_ID,
     CONF_LATITUDE,
@@ -33,6 +34,7 @@ from .const import (
     CONF_POLLEN_STATION_ID,
     CONF_PROVINCE,
     CONF_SCAN_INTERVAL,
+    CONF_SNOW_STATION_ID,
     CONF_TERRAIN_ZONE,
     CONF_WEATHER_STATION_ID,
     DEFAULT_SCAN_INTERVAL_MIN,
@@ -45,6 +47,7 @@ from .const import (
     REFRESH_ICON2I,
     REFRESH_POLLEN,
     REFRESH_RADAR,
+    REFRESH_SNOW,
     REFRESH_UV_HEATWAVE,
     REFRESH_WEATHER_OBS,
 )
@@ -123,6 +126,7 @@ class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
         hydro_st = self._cfg(CONF_HYDRO_STATION_ID)
         aq_st = self._cfg(CONF_AQ_STATION_ID)
         pollen_st = self._cfg(CONF_POLLEN_STATION_ID)
+        snow_st = self._cfg(CONF_SNOW_STATION_ID)
         buoy_id = self._cfg(CONF_MARINE_BUOY_ID)
         bathing_id = self._cfg(CONF_BATHING_STATION_ID)
 
@@ -170,6 +174,10 @@ class ArpaeDataUpdateCoordinator(DataUpdateCoordinator[ArpaeCoordinatorData]):
             tasks["uv_heatwave"] = asyncio.create_task(
                 self.client.async_get_uv_heatwave(province)
             )
+        if self._cfg(CONF_ENABLE_SNOW, False) and snow_st and self._is_due(
+            "snow", REFRESH_SNOW, now
+        ):
+            tasks["snow"] = asyncio.create_task(self.client.async_get_snow(snow_st))
         if self._cfg(CONF_ENABLE_COASTAL, False) and self._is_due(
             "coastal", REFRESH_COASTAL, now
         ):

@@ -17,18 +17,20 @@
           "enable_hydro": "Hydrology / River Levels",
           "enable_pollen": "Allergenic Pollen & Spores",
           "enable_uv_heatwave": "UV Radiation & Heatwaves",
+          "enable_snow": "Snow / Apennine Snow Gauges",
           "enable_coastal": "Marine, Tide & Bathing Water (Coast)",
           "enable_icon2i_hourly": "Hourly ICON-2I Forecasts (via Open-Meteo)"
         }
       },
       "stations": {
         "title": "ARPAe Station Selection",
-        "description": "The nearest stations to your coordinates are automatically pre-selected.",
+        "description": "The nearest stations are pre-selected. Available physical sensors are shown next to each weather station (Temp, Umid, Piog, Vento, Press, Sol).",
         "data": {
           "weather_station_id": "Real-time weather station",
           "hydro_station_id": "River hydrometric station",
           "aq_station_id": "Air quality station",
           "pollen_station_id": "Pollen monitoring station",
+          "snow_station_id": "Mountain snow gauge (Apennines)",
           "marine_buoy_id": "Marine buoy / sea station",
           "bathing_station_id": "Bathing water point"
         }
@@ -52,6 +54,7 @@
           "enable_hydro": "Hydrology / Rivers",
           "enable_pollen": "Pollen",
           "enable_uv_heatwave": "UV & Heatwaves",
+          "enable_snow": "Snow / Apennine Snow Gauges",
           "enable_coastal": "Coastal & Marine",
           "enable_icon2i_hourly": "Hourly ICON-2I Forecasts (Open-Meteo)",
           "scan_interval": "Update interval (minutes)"
@@ -59,12 +62,13 @@
       },
       "stations": {
         "title": "ARPAe Reference Stations",
-        "description": "View or change the ARPAe monitoring stations selected for this location.",
+        "description": "View or change the selected ARPAe monitoring stations. Available physical sensors are shown next to each weather station (Temp, Umid, Piog, Vento, Press, Sol).",
         "data": {
           "weather_station_id": "Real-time weather station",
           "hydro_station_id": "River hydrometric station",
           "aq_station_id": "Air quality station",
           "pollen_station_id": "Pollen monitoring station",
+          "snow_station_id": "Mountain snow gauge (Apennines)",
           "marine_buoy_id": "Marine buoy / sea station",
           "bathing_station_id": "Bathing water point"
         }
@@ -82,7 +86,7 @@
       "wind_bearing": { "name": "Wind bearing" },
       "precipitation_1h": { "name": "Precipitation 1h" },
       "solar_radiation": { "name": "Solar radiation" },
-      "snow_depth": { "name": "Snow depth" },
+      "snow_depth": { "name": "{station} snow depth" },
       "weather_bulletin": { "name": "Weather bulletin" },
       "alert_level": { "name": "Weather alert level" },
       "pm10": { "name": "PM10" },

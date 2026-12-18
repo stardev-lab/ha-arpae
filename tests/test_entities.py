@@ -26,12 +26,14 @@ from custom_components.arpae_meteo.const import (  # noqa: E402
     CONF_ENABLE_ICON2I_HOURLY,
     CONF_ENABLE_POLLEN,
     CONF_ENABLE_RADAR,
+    CONF_ENABLE_SNOW,
     CONF_ENABLE_UV_HEATWAVE,
     CONF_HYDRO_STATION_ID,
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_POLLEN_STATION_ID,
     CONF_PROVINCE,
+    CONF_SNOW_STATION_ID,
     CONF_WEATHER_STATION_ID,
 )
 from custom_components.arpae_meteo.coordinator import (  # noqa: E402
@@ -47,6 +49,7 @@ from custom_components.arpae_meteo.models import (  # noqa: E402
     HydroData,
     PollenData,
     RadarData,
+    SnowData,
     UvHeatwaveData,
     WeatherBulletin,
     WeatherObservation,
@@ -113,6 +116,14 @@ class FakeClient:
     async def async_get_uv_heatwave(self, province: str) -> UvHeatwaveData:
         return UvHeatwaveData(uv_date="20261201", heatwave_level="nessun disagio")
 
+    async def async_get_snow(self, station_id: str) -> SnowData:
+        return SnowData(
+            station_id=station_id,
+            station_name="Lago Scaffaiolo",
+            altitude_m=1794.0,
+            snow_depth_cm=13.0,
+        )
+
     async def async_get_coastal(self, lat: float, lon: float, buoy_id=None, bathing_id=None) -> CoastalData:
         return CoastalData(wave_height_m=0.9, sea_temp_c=14.0, bathing_ban=True)
 
@@ -132,12 +143,14 @@ class TestCoordinatorAndEntities(unittest.TestCase):
                 CONF_HYDRO_STATION_ID: "5570",
                 CONF_AQ_STATION_ID: "7000001",
                 CONF_POLLEN_STATION_ID: "4181",
+                CONF_SNOW_STATION_ID: "5569",
                 CONF_ENABLE_ALERTS: True,
                 CONF_ENABLE_RADAR: True,
                 CONF_ENABLE_AIR_QUALITY: True,
                 CONF_ENABLE_HYDRO: True,
                 CONF_ENABLE_POLLEN: True,
                 CONF_ENABLE_UV_HEATWAVE: True,
+                CONF_ENABLE_SNOW: True,
                 CONF_ENABLE_COASTAL: True,
                 CONF_ENABLE_ICON2I_HOURLY: True,
             }
@@ -211,6 +224,16 @@ class TestCoordinatorAndEntities(unittest.TestCase):
         self.assertEqual(
             sensors_by_key["river_alert_level"]._attr_translation_placeholders,
             {"station": "Reno"},
+        )
+        # Verify dedicated Snow module device and dynamic station name
+        self.assertEqual(sensors_by_key["snow_depth"].native_value, 13.0)
+        self.assertEqual(
+            sensors_by_key["snow_depth"]._attr_device_info["model"],
+            "Stazione: Lago Scaffaiolo (1794 m)",
+        )
+        self.assertEqual(
+            sensors_by_key["snow_depth"]._attr_translation_placeholders,
+            {"station": "Lago Scaffaiolo"},
         )
 
         # Binary sensors

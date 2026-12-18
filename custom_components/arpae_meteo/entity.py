@@ -14,6 +14,7 @@ from .const import (
     CONF_ENABLE_COASTAL,
     CONF_ENABLE_HYDRO,
     CONF_ENABLE_POLLEN,
+    CONF_ENABLE_SNOW,
     CONF_ENABLE_UV_HEATWAVE,
     CONF_LOCATION_NAME,
     CONF_PROVINCE,
@@ -30,6 +31,7 @@ DEVICE_CATEGORY_META: dict[str, tuple[str, str]] = {
     "hydro": ("Idrometria", "Rete Idrometrica Regionale"),
     "pollen": ("Pollini", "Rete Monitoraggio Aerobiologico"),
     "uv_heatwave": ("UV e Calore", "Radiazioni UV e Onde di Calore"),
+    "snow": ("Neve", "Rete Nivometrica Appennino"),
     "coastal": ("Mare e Balneazione", "Monitoraggio Marino e Balneazione"),
 }
 
@@ -40,6 +42,7 @@ DEVICE_CATEGORY_URLS: dict[str, str] = {
     "hydro": "https://allertameteo.regione.emilia-romagna.it/livello-idrometrico",
     "pollen": "https://www.arpae.it/it/temi-ambientali/pollini/dati-pollini",
     "uv_heatwave": "https://www.arpae.it/it/temi-ambientali/meteo",
+    "snow": "https://www.arpae.it/it/temi-ambientali/meteo/dati-e-osservazioni",
     "coastal": "https://www.arpae.it/it/temi-ambientali/balneazione",
 }
 
@@ -50,6 +53,7 @@ MODULE_FLAG_TO_CATEGORY: dict[str | None, str] = {
     CONF_ENABLE_HYDRO: "hydro",
     CONF_ENABLE_POLLEN: "pollen",
     CONF_ENABLE_UV_HEATWAVE: "uv_heatwave",
+    CONF_ENABLE_SNOW: "snow",
     CONF_ENABLE_COASTAL: "coastal",
 }
 
@@ -81,6 +85,10 @@ def _resolve_device_subtitle(
         prov = coordinator._cfg(CONF_PROVINCE, "")
         if prov in PROVINCES:
             return f"Provincia: {PROVINCES[prov]} ({prov})"
+    elif device_category == "snow":
+        if data and data.snow and data.snow.station_name:
+            alt = f" ({int(round(data.snow.altitude_m))} m)" if data.snow.altitude_m else ""
+            return f"Stazione: {data.snow.station_name}{alt}"
     elif device_category == "coastal" and data and data.coastal:
         parts: list[str] = []
         if data.coastal.buoy_name:
@@ -99,6 +107,7 @@ CATEGORY_TO_MODULE: dict[str, str] = {
     "hydro": "hydro",
     "pollen": "pollen",
     "uv_heatwave": "uv_heatwave",
+    "snow": "snow",
     "coastal": "coastal",
 }
 

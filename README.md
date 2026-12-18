@@ -24,7 +24,8 @@ Integrazione personalizzata per **[Home Assistant](https://www.home-assistant.io
 
 ## Funzionalità principali
 
-- **Stazioni meteo real-time (682 stazioni)**: temperatura, temperatura percepita (`humidex`/`windchill`), punto di rugiada, umidità, pressione, velocità e direzione vento, precipitazioni 1h, radiazione solare e altezza neve.
+- **Stazioni meteo real-time (257 stazioni meteo attive)**: temperatura, temperatura percepita (`humidex`/`windchill`), punto di rugiada, umidità, pressione atmosferica, velocità e direzione vento, precipitazioni 1h e radiazione solare. I sensori fisici disponibili su ciascuna stazione sono indicati direttamente nel selettore (vedi anche la **[tabella completa delle stazioni per provincia](docs/STAZIONI.md)**).
+- **Neve / Nivometri Appennino (opzionale)**: modulo indipendente per monitorare l'altezza neve in tempo reale dai nivometri montani dell'Appennino emiliano-romagnolo, separato dalla stazione meteo di casa.
 - **Entità `weather` standard (7 giorni)**: condizioni attuali dalla stazione più vicina (con override pioggia live) + previsioni giornaliere 7 giorni (4 giorni dettagliati + 3 giorni di tendenza ARPAe), compatibile con tutte le card meteo di Home Assistant.
 - **Previsioni orarie opzionali ICON-2I**: attivabili dalle opzioni per avere anche le previsioni orarie puntuali sul singolo comune basate sul modello numerico ufficiale **ARPAe / ItaliaMeteo ICON-2I** (via Open-Meteo).
 - **Allerte Meteo Protezione Civile ER**: stato per singola sottozona (`A1..H2`), livello per ogni rischio (idraulica, idrogeologica, temporali, vento, neve, ghiaccio, temperature estreme, stato mare, mareggiate) + `binary_sensor` per automazioni.

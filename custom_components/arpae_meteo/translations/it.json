@@ -17,18 +17,20 @@
           "enable_hydro": "Idrometria e livello fiumi",
           "enable_pollen": "Pollini e spore allergeniche",
           "enable_uv_heatwave": "Radiazioni UV e ondate di calore",
+          "enable_snow": "Neve / Nivometri Appennino",
           "enable_coastal": "Mare, mareogrammi e balneazione (costa)",
           "enable_icon2i_hourly": "Previsioni orarie ICON-2I (via Open-Meteo)"
         }
       },
       "stations": {
         "title": "Selezione Stazioni ARPAe",
-        "description": "Le stazioni più vicine alle tue coordinate sono già preselezionate automaticamente.",
+        "description": "Le stazioni più vicine sono preselezionate. Accanto a ogni stazione meteo sono indicati i sensori fisici realmente presenti (Temp, Umid, Piog, Vento, Press, Sol).",
         "data": {
           "weather_station_id": "Stazione meteo real-time",
           "hydro_station_id": "Stazione idrometrica (fiume)",
           "aq_station_id": "Centralina qualità dell'aria",
           "pollen_station_id": "Stazione monitoraggio pollini",
+          "snow_station_id": "Stazione nivometrica (Appennino)",
           "marine_buoy_id": "Boa / stazione marina",
           "bathing_station_id": "Punto balneazione"
         }
@@ -52,6 +54,7 @@
           "enable_hydro": "Idrometria / Fiumi",
           "enable_pollen": "Pollini",
           "enable_uv_heatwave": "UV e ondate di calore",
+          "enable_snow": "Neve / Nivometri Appennino",
           "enable_coastal": "Mare e balneazione",
           "enable_icon2i_hourly": "Previsioni orarie ICON-2I (Open-Meteo)",
           "scan_interval": "Intervallo di aggiornamento (minuti)"
@@ -59,12 +62,13 @@
       },
       "stations": {
         "title": "Stazioni ARPAe di riferimento",
-        "description": "Visualizza o modifica le stazioni ARPAe selezionate per questa località.",
+        "description": "Visualizza o modifica le stazioni ARPAe selezionate. Accanto a ogni stazione meteo sono indicati i sensori fisici realmente presenti (Temp, Umid, Piog, Vento, Press, Sol).",
         "data": {
           "weather_station_id": "Stazione meteo real-time",
           "hydro_station_id": "Stazione idrometrica (fiume)",
           "aq_station_id": "Centralina qualità dell'aria",
           "pollen_station_id": "Stazione monitoraggio pollini",
+          "snow_station_id": "Stazione nivometrica (Appennino)",
           "marine_buoy_id": "Boa / stazione marina",
           "bathing_station_id": "Punto balneazione"
         }
@@ -82,7 +86,7 @@
       "wind_bearing": { "name": "Direzione vento" },
       "precipitation_1h": { "name": "Precipitazione 1h" },
       "solar_radiation": { "name": "Radiazione solare" },
-      "snow_depth": { "name": "Altezza neve" },
+      "snow_depth": { "name": "Altezza neve {station}" },
       "weather_bulletin": { "name": "Bollettino meteo" },
       "alert_level": { "name": "Livello allerta meteo" },
       "pm10": { "name": "PM10" },

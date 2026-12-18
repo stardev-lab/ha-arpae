@@ -3,6 +3,16 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-18
+
+### Aggiunto
+- **Nuovo modulo opzionale `Neve / Nivometri Appennino` (`enable_snow`)**: dispositivo dedicato (`ARPAe <Località> — Neve`) indipendente dalla stazione meteo di casa, collegato in tempo reale ai 17 nivometri montani ARPAe (`Altezza neve {station}` in `cm`, aggiornato ogni 30 minuti).
+- **Selettore stazioni meteo parlante**: il menu a tendina filtra ora solo le 257 vere stazioni meteo (escludendo i 359 idrometri/pluviometri puri) e mostra accanto a ogni stazione i sensori fisici realmente presenti (`Temp, Umid, Piog, Vento, Press, Sol`) prima della conferma.
+- **Tabella pubblica delle stazioni ([docs/STAZIONI.md](docs/STAZIONI.md))**: elenco completo delle 257 stazioni meteo divise per provincia con i relativi sensori fisici + tabella dei 17 nivometri dell'Appennino, rigenerabile con `scripts/generate_stations_doc.py`.
+
+### Corretto
+- **Pressione atmosferica e Radiazione solare**: corrette le chiavi di lettura in `api.py` (`pressione_atmosferica` su 29 stazioni e `radiazione_media_oraria_alto` su 14 stazioni), risolvendo i valori `Sconosciuto` su tutte le stazioni che misurano questi parametri.
+
 ## [0.2.2] - 2026-12-14
 
 ### Corretto

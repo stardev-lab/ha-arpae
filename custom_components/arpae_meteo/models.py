@@ -190,6 +190,17 @@ class CoastalData:
 
 
 @dataclass(slots=True)
+class SnowData:
+    """Real-time mountain snow depth (nivometro) reading."""
+
+    station_id: str
+    station_name: str
+    altitude_m: float | None = None
+    timestamp: datetime | None = None
+    snow_depth_cm: float | None = None
+
+
+@dataclass(slots=True)
 class RadarData:
     """Live ARPAe precipitation radar PNG image."""
 
@@ -210,6 +221,7 @@ class ArpaeCoordinatorData:
     hydro: HydroData | None = None
     pollen: PollenData | None = None
     uv_heatwave: UvHeatwaveData | None = None
+    snow: SnowData | None = None
     coastal: CoastalData | None = None
     radar: RadarData | None = None
     last_errors: dict[str, str] = field(default_factory=dict)

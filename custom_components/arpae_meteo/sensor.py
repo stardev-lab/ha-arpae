@@ -35,6 +35,7 @@ from .const import (
     CONF_ENABLE_COASTAL,
     CONF_ENABLE_HYDRO,
     CONF_ENABLE_POLLEN,
+    CONF_ENABLE_SNOW,
     CONF_ENABLE_UV_HEATWAVE,
     DOMAIN,
 )
@@ -158,7 +159,18 @@ SENSORS: tuple[ArpaeSensorDescription, ...] = (
         icon="mdi:snowflake",
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfLength.CENTIMETERS,
-        value_fn=lambda d: d.observation.snow_depth_cm if d.observation else None,
+        module_flag=CONF_ENABLE_SNOW,
+        value_fn=lambda d: d.snow.snow_depth_cm if d.snow else None,
+        attrs_fn=lambda d: (
+            {
+                "station": d.snow.station_name,
+                "station_id": d.snow.station_id,
+                "altitude_m": d.snow.altitude_m,
+                "timestamp": d.snow.timestamp.isoformat() if d.snow.timestamp else None,
+            }
+            if d.snow
+            else {}
+        ),
     ),
     ArpaeSensorDescription(
         key="weather_bulletin",
@@ -520,6 +532,13 @@ class ArpaeSensorEntity(ArpaeEntity, SensorEntity):
                 coordinator.data.hydro.station_name
                 if coordinator.data and coordinator.data.hydro and coordinator.data.hydro.station_name
                 else "ARPAe"
+            )
+            self._attr_translation_placeholders = {"station": station_name}
+        elif category == "snow":
+            station_name = (
+                coordinator.data.snow.station_name
+                if coordinator.data and coordinator.data.snow and coordinator.data.snow.station_name
+                else "Appennino"
             )
             self._attr_translation_placeholders = {"station": station_name}
 

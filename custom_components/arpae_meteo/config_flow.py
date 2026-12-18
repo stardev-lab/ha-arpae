@@ -34,6 +34,7 @@ from .const import (
     CONF_ENABLE_ICON2I_HOURLY,
     CONF_ENABLE_POLLEN,
     CONF_ENABLE_RADAR,
+    CONF_ENABLE_SNOW,
     CONF_ENABLE_UV_HEATWAVE,
     CONF_HYDRO_STATION_ID,
     CONF_LATITUDE,
@@ -43,6 +44,7 @@ from .const import (
     CONF_POLLEN_STATION_ID,
     CONF_PROVINCE,
     CONF_SCAN_INTERVAL,
+    CONF_SNOW_STATION_ID,
     CONF_TERRAIN_ZONE,
     CONF_WEATHER_STATION_ID,
     DEFAULT_SCAN_INTERVAL_MIN,
@@ -56,8 +58,30 @@ from .models import StationInfo
 _LOGGER = logging.getLogger(__name__)
 
 
+_WEATHER_VAR_LABELS: tuple[tuple[str, str], ...] = (
+    ("temperatura_istantanea_2m", "Temp"),
+    ("umidita_istantanea_2m", "Umid"),
+    ("precipitazione_cumulata_1h", "Piog"),
+    ("velocita_vento_istantanea_10m", "Vento"),
+    ("pressione_atmosferica", "Press"),
+    ("radiazione_media_oraria_alto", "Sol"),
+)
+
+
+def _format_weather_vars(variables: list[str]) -> str:
+    if not variables:
+        return ""
+    var_set = set(variables)
+    tags = [lbl for key, lbl in _WEATHER_VAR_LABELS if key in var_set]
+    return f" — {', '.join(tags)}" if tags else ""
+
+
 def _station_options(
-    stations: list[StationInfo], limit: int = 40, include_id: str | None = None
+    stations: list[StationInfo],
+    limit: int = 40,
+    include_id: str | None = None,
+    show_vars: bool = False,
+    show_altitude: bool = False,
 ) -> list[SelectOptionDict]:
     chosen = list(stations[:limit])
     if include_id and all(s.station_id != include_id for s in chosen):
@@ -69,10 +93,16 @@ def _station_options(
     for st in chosen:
         dist_str = f" ({st.distance_km:.1f} km)" if st.distance_km is not None else ""
         prov_str = f" [{st.province}]" if st.province else ""
+        alt_str = (
+            f" {int(round(st.altitude))}m"
+            if show_altitude and st.altitude is not None
+            else ""
+        )
+        vars_str = _format_weather_vars(st.variables) if show_vars else ""
         opts.append(
             SelectOptionDict(
                 value=st.station_id,
-                label=f"{st.name}{prov_str}{dist_str}",
+                label=f"{st.name}{prov_str}{alt_str}{dist_str}{vars_str}",
             )
         )
     return opts
@@ -110,7 +140,9 @@ async def _async_build_stations_schema(
                 )
             ] = SelectSelector(
                 SelectSelectorConfig(
-                    options=_station_options(w_stations, 40, include_id=cur_w),
+                    options=_station_options(
+                        w_stations, 40, include_id=cur_w, show_vars=True
+                    ),
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             )
@@ -177,6 +209,28 @@ async def _async_build_stations_schema(
                 )
         except ArpaeApiError as err:
             _LOGGER.debug("Pollen stations fetch failed: %s", err)
+
+    # Mountain snow-depth stations (nivometri Appennino)
+    if module_cfg.get(CONF_ENABLE_SNOW, False):
+        try:
+            snow_stations = await client.async_fetch_snow_stations(lat, lon)
+            if snow_stations:
+                cur_s = current.get(CONF_SNOW_STATION_ID)
+                fields[
+                    vol.Optional(
+                        CONF_SNOW_STATION_ID,
+                        default=_resolve_default(snow_stations, cur_s),
+                    )
+                ] = SelectSelector(
+                    SelectSelectorConfig(
+                        options=_station_options(
+                            snow_stations, 30, include_id=cur_s, show_altitude=True
+                        ),
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                )
+        except ArpaeApiError as err:
+            _LOGGER.debug("Snow stations fetch failed: %s", err)
 
     # Coastal / marine stations
     if module_cfg.get(CONF_ENABLE_COASTAL, False):
@@ -254,6 +308,7 @@ class ArpaeConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_ENABLE_HYDRO, default=True): bool,
                 vol.Optional(CONF_ENABLE_POLLEN, default=True): bool,
                 vol.Optional(CONF_ENABLE_UV_HEATWAVE, default=True): bool,
+                vol.Optional(CONF_ENABLE_SNOW, default=False): bool,
                 vol.Optional(CONF_ENABLE_COASTAL, default=False): bool,
                 vol.Optional(CONF_ENABLE_ICON2I_HOURLY, default=False): bool,
             }
@@ -336,6 +391,9 @@ class ArpaeOptionsFlow(OptionsFlow):
                     default=self._val(CONF_ENABLE_UV_HEATWAVE, True),
                 ): bool,
                 vol.Optional(
+                    CONF_ENABLE_SNOW, default=self._val(CONF_ENABLE_SNOW, False)
+                ): bool,
+                vol.Optional(
                     CONF_ENABLE_COASTAL, default=self._val(CONF_ENABLE_COASTAL, False)
                 ): bool,
                 vol.Optional(
@@ -373,6 +431,7 @@ class ArpaeOptionsFlow(OptionsFlow):
             CONF_HYDRO_STATION_ID: self._val(CONF_HYDRO_STATION_ID),
             CONF_AQ_STATION_ID: self._val(CONF_AQ_STATION_ID),
             CONF_POLLEN_STATION_ID: self._val(CONF_POLLEN_STATION_ID),
+            CONF_SNOW_STATION_ID: self._val(CONF_SNOW_STATION_ID),
             CONF_MARINE_BUOY_ID: self._val(CONF_MARINE_BUOY_ID),
             CONF_BATHING_STATION_ID: self._val(CONF_BATHING_STATION_ID),
         }

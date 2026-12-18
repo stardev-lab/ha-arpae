@@ -26,6 +26,7 @@ from .const import (
     ENDPOINT_MAREFE,
     ENDPOINT_MAREOGRAMMI,
     ENDPOINT_METEO_OSSERVATI,
+    ENDPOINT_NEVE,
     ENDPOINT_ONDE_CALORE,
     ENDPOINT_POLLINI_BOLLETTINI,
     ENDPOINT_POLLINI_STAZIONI,
@@ -48,6 +49,7 @@ from .models import (
     HydroData,
     PollenData,
     RadarData,
+    SnowData,
     StationInfo,
     UvHeatwaveData,
     WeatherBulletin,
@@ -189,15 +191,23 @@ def parse_weather_observation(item: dict[str, Any]) -> WeatherObservation:
 
     temp = _to_float(latest_vals.get("temperatura_istantanea_2m"))
     hum = _to_float(latest_vals.get("umidita_istantanea_2m"))
-    press = _to_float(latest_vals.get("pressione_istantanea_2m"))
+    press = _to_float(
+        latest_vals.get("pressione_atmosferica")
+        if latest_vals.get("pressione_atmosferica") is not None
+        else latest_vals.get("pressione_istantanea_2m")
+    )
     wind_ms = _to_float(latest_vals.get("velocita_vento_istantanea_10m"))
     wind_kmh = round(wind_ms * 3.6, 1) if wind_ms is not None else None
     wind_dir = _to_float(latest_vals.get("direzione_vento_istantanea_10m"))
     rain_1h = _to_float(latest_vals.get("precipitazione_cumulata_1h"))
     rain_15m = _to_float(latest_vals.get("precipitazione_cumulata_15min"))
     solar = _to_float(
-        latest_vals.get("irradianza_globale_visibile_alto_media_oraria")
-        or latest_vals.get("radiazione_solare_globale")
+        latest_vals.get("radiazione_media_oraria_alto")
+        if latest_vals.get("radiazione_media_oraria_alto") is not None
+        else (
+            latest_vals.get("irradianza_globale_visibile_alto_media_oraria")
+            or latest_vals.get("radiazione_solare_globale")
+        )
     )
     snow = _to_float(latest_vals.get("spessore_totale_neve_istantaneo"))
 
@@ -877,6 +887,43 @@ def parse_coastal(
     return data
 
 
+def parse_snow_reading(
+    items: list[dict[str, Any]],
+    station_id: str,
+    station_name: str = "",
+    altitude_m: float | None = None,
+) -> SnowData:
+    """Parse latest mountain snow depth reading (meters -> cm, clamped >= 0)."""
+    target = str(station_id)
+    snow_cm: float | None = None
+    ts: datetime | None = None
+
+    for rec in items:
+        if not isinstance(rec, dict) or str(rec.get("station_id")) != target:
+            continue
+        val_m = _to_float(rec.get("value"))
+        if val_m is None:
+            continue
+        snow_cm = max(0.0, round(val_m * 100.0, 1))
+        reftime = rec.get("reftime")
+        if isinstance(reftime, str):
+            try:
+                ts = datetime.strptime(reftime, "%a, %d %b %Y %H:%M:%S %Z").replace(
+                    tzinfo=UTC
+                )
+            except ValueError:
+                ts = None
+        break
+
+    return SnowData(
+        station_id=target,
+        station_name=station_name or target,
+        altitude_m=altitude_m,
+        timestamp=ts,
+        snow_depth_cm=snow_cm,
+    )
+
+
 def parse_radar(item: dict[str, Any]) -> RadarData:
     """Parse `meteo_radar_stima_pioggia` latest PNG frame."""
     mappa = item.get("mappa") or {}
@@ -957,6 +1004,7 @@ class ArpaeApiClient:
                     "anagrafica.comune": 1,
                     "anagrafica.provincia": 1,
                     "anagrafica.altitudine": 1,
+                    "anagrafica.variabili": 1,
                 }
             )
         )
@@ -966,12 +1014,72 @@ class ArpaeApiClient:
         stations: list[StationInfo] = []
         for item in data.get("_items") or []:
             anag = item.get("anagrafica") or {}
+            variabili = [str(v) for v in (anag.get("variabili") or [])]
+            # Keep only true weather stations (exclude pure rain gauges / hydrometers)
+            if "temperatura_istantanea_2m" not in variabili:
+                continue
             slat, slon = _extract_coords(anag.get("geometry"))
             dist = haversine_km(lat, lon, slat, slon) if slat and slon else None
             stations.append(
                 StationInfo(
                     station_id=str(item.get("_id")),
                     name=str(anag.get("nome") or item.get("_id")),
+                    comune=str(anag.get("comune") or ""),
+                    province=str(anag.get("provincia") or ""),
+                    latitude=slat,
+                    longitude=slon,
+                    altitude=_to_float(anag.get("altitudine")),
+                    distance_km=dist,
+                    variables=variabili,
+                )
+            )
+        stations.sort(key=lambda s: s.distance_km if s.distance_km is not None else 9999.0)
+        return stations
+
+    async def async_fetch_snow_stations(
+        self, lat: float, lon: float
+    ) -> list[StationInfo]:
+        """Return active mountain snow-depth (nivometro) stations sorted by distance."""
+        snow_data = await self._get_json(
+            f"{ENDPOINT_NEVE}?max_results=200&sort=-reftime"
+        )
+        active_ids: set[str] = {
+            str(it.get("station_id"))
+            for it in (snow_data.get("_items") or [])
+            if isinstance(it, dict) and it.get("station_id") is not None
+        }
+        if not active_ids:
+            return []
+
+        proj = quote(
+            json.dumps(
+                {
+                    "anagrafica.nome": 1,
+                    "anagrafica.geometry": 1,
+                    "anagrafica.comune": 1,
+                    "anagrafica.provincia": 1,
+                    "anagrafica.altitudine": 1,
+                }
+            )
+        )
+        meta_data = await self._get_json(
+            f"{ENDPOINT_STAZIONI_ANAGRAFICA}?projection={proj}&max_results=1000"
+        )
+        meta_by_id: dict[str, dict[str, Any]] = {
+            str(it.get("_id")): (it.get("anagrafica") or {})
+            for it in (meta_data.get("_items") or [])
+            if isinstance(it, dict)
+        }
+
+        stations: list[StationInfo] = []
+        for sid in active_ids:
+            anag = meta_by_id.get(sid) or {}
+            slat, slon = _extract_coords(anag.get("geometry"))
+            dist = haversine_km(lat, lon, slat, slon) if slat and slon else None
+            stations.append(
+                StationInfo(
+                    station_id=sid,
+                    name=str(anag.get("nome") or sid),
                     comune=str(anag.get("comune") or ""),
                     province=str(anag.get("provincia") or ""),
                     latitude=slat,
@@ -1304,6 +1412,29 @@ class ArpaeApiClient:
                 _LOGGER.debug("Bathing station %s unavailable: %s", bathing_id, err)
 
         return parse_coastal(buoy_item, mareo_item, bath_item, lat=lat, lon=lon)
+
+    async def async_get_snow(
+        self, station_id: str, station_name: str = ""
+    ) -> SnowData:
+        """Fetch live snow depth for a mountain nivometro station."""
+        data = await self._get_json(f"{ENDPOINT_NEVE}?max_results=200&sort=-reftime")
+        items = data.get("_items") or []
+
+        resolved_name = station_name
+        altitude_m: float | None = None
+        try:
+            meta = await self._get_json(
+                f"{ENDPOINT_STAZIONI_ANAGRAFICA}/{quote(str(station_id))}"
+            )
+            anag = meta.get("anagrafica") or {}
+            resolved_name = resolved_name or str(anag.get("nome") or station_id)
+            altitude_m = _to_float(anag.get("altitudine"))
+        except ArpaeApiError as err:
+            _LOGGER.debug("Snow station %s metadata lookup failed: %s", station_id, err)
+
+        return parse_snow_reading(
+            items, station_id=station_id, station_name=resolved_name, altitude_m=altitude_m
+        )
 
     async def async_get_radar(self) -> RadarData:
         data = await self._get_json(
