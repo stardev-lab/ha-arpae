@@ -1,17 +1,19 @@
-# Stazioni Meteo e Nivometri ARPAe Emilia-Romagna
+# Stazioni ARPAe Emilia-Romagna — Sensori e Parametri Disponibili
 
-> Elenco generato automaticamente dal database live ARPAe (`meteo_osservati`) il **2026-12-18**.
+> Elenco generato e aggiornato automaticamente ogni settimana dal database live ARPAe (`scripts/generate_stations_doc.py`).
 
-Non tutte le stazioni fisiche di ARPAe montano tutti gli strumenti: alcune rilevano solo temperatura e pioggia, altre includono anche umidità, vento, pressione atmosferica e radiazione solare.
-Se in Home Assistant vedi un sensore come **`Sconosciuto`**, significa che la stazione selezionata non possiede fisicamente quello strumento.
+Non tutte le stazioni fisiche di ARPAe montano tutti gli strumenti. Se in Home Assistant vedi un sensore come **`Sconosciuto`**, significa che la stazione selezionata non possiede fisicamente quel sensore o non misura quel parametro.
 
-💡 **Suggerimento:** Dalla versione `v0.3.0`, i sensori disponibili compaiono direttamente accanto al nome della stazione nel menu di configurazione (e nelle Opzioni `⚙️`), mentre i **nivometri montani** hanno un modulo dedicato **Neve / Nivometri Appennino** attivabile separatamente dalla stazione meteo di casa.
+💡 **Suggerimento:** Dalla versione `v0.3.1`, i sensori e i parametri realmente misurati compaiono direttamente accanto a ogni stazione **meteo**, **qualità dell'aria** e **pollini** nei menu di configurazione e Opzioni (`⚙️`), mentre i **nivometri montani** sono attivabili nel modulo dedicato **Neve / Nivometri Appennino**.
 
-**Totale stazioni meteo attive:** 257 · **Nivometri Appennino:** 17
+**Riepilogo rete monitorata:** 257 stazioni meteo · 17 nivometri Appennino · 77 centraline qualità aria · 14 stazioni pollini
 
-## Indice rapido per provincia
+## Indice rapido
 
-[Altro (1)](#altro) · [Arezzo (1)](#arezzo) · [Bologna (41)](#bologna) · [Ferrara (41)](#ferrara) · [Firenze (3)](#firenze) · [Forlì-Cesena (28)](#forli-cesena) · [Genova (8)](#genova) · [Lucca (1)](#lucca) · [Mantova (1)](#mantova) · [Massa-Carrara (1)](#massa-carrara) · [Modena (25)](#modena) · [Parma (37)](#parma) · [Piacenza (16)](#piacenza) · [Pistoia (2)](#pistoia) · [Ravenna (15)](#ravenna) · [Reggio nell'Emilia (23)](#reggio-nellemilia) · [Rimini (13)](#rimini) · [❄️ Nivometri Appennino (17)](#-nivometri-appennino)
+- **Stazioni Meteo per provincia:** [Altro (1)](#altro) · [Arezzo (1)](#arezzo) · [Bologna (41)](#bologna) · [Ferrara (41)](#ferrara) · [Firenze (3)](#firenze) · [Forlì-Cesena (28)](#forli-cesena) · [Genova (8)](#genova) · [Lucca (1)](#lucca) · [Mantova (1)](#mantova) · [Massa-Carrara (1)](#massa-carrara) · [Modena (25)](#modena) · [Parma (37)](#parma) · [Piacenza (16)](#piacenza) · [Pistoia (2)](#pistoia) · [Ravenna (15)](#ravenna) · [Reggio nell'Emilia (23)](#reggio-nellemilia) · [Rimini (13)](#rimini)
+- [❄️ Nivometri Appennino (17)](#-nivometri-appennino)
+- [🍃 Centraline Qualità dell'Aria (77)](#-centraline-qualità-dellaria)
+- [🌼 Stazioni Pollini e Spore (14)](#-stazioni-pollini-e-spore)
 
 ## Altro
 
@@ -357,7 +359,7 @@ Se in Home Assistant vedi un sensore come **`Sconosciuto`**, significa che la st
 
 ## ❄️ Nivometri Appennino
 
-Questi nivometri sono selezionabili nel modulo opzionale **Neve / Nivometri Appennino** indipendentemente dalla tua stazione meteo locale:
+Selezionabili nel modulo opzionale **Neve / Nivometri Appennino** indipendentemente dalla stazione meteo di casa:
 
 | Stazione | Provincia | Comune | Altitudine | ID |
 | :--- | :--- | :--- | :---: | :---: |
@@ -378,3 +380,150 @@ Questi nivometri sono selezionabili nel modulo opzionale **Neve / Nivometri Appe
 | S. Marino | N/D | — | 680 m | `11105` |
 | Montegroppo | Parma | Albareto | 656 m | `5402` |
 | Rivalta RE | Reggio nell'Emilia | Reggio nell'Emilia | 94 m | `3205` |
+
+## 🍃 Centraline Qualità dell'Aria
+
+Parametri misurati da ciascuna centralina della rete regionale ARPAe (`qa_stazioni`):
+
+### Bologna
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CABINA MAINSITE | Bologna | Fondo | ✅ | ✅ | ✅ | ✅ | — | ✅ | — |
+| CASTELLUCCIO | Porretta Terme | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| DE AMICIS | Imola | Traffico | ✅ | — | ✅ | — | — | — | — |
+| GIARDINI MARGHERITA | Bologna | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| LM-BO | Castenaso | Rete Mobile | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| LM-BO-COMUNE | Bologna | Rete Mobile | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| PORTA SAN FELICE | Bologna | Traffico | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
+| RONCOBILACCIO | Castiglione Dei Pepoli | Stazioni Locali | ✅ | — | ✅ | — | — | ✅ | — |
+| SAN LAZZARO | San Lazzaro Di Savena | Traffico | ✅ | — | ✅ | — | — | — | — |
+| SAN PIETRO CAPOFIUME | Molinella | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| VIA CHIARINI | Bologna | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+
+### Ferrara
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BARCO NUOVA | Ferrara | Industriale | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| CASSANA | Ferrara | Industriale | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| CENTO | Cento | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| GHERARDI | Jolanda Di Savoia | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| ISONZO | Ferrara | Traffico | ✅ | — | ✅ | — | — | — | ✅ |
+| LM-FE | Vigarano Mainarda | Rete Mobile | ✅ | ✅ | ✅ | — | ✅ | ✅ | — |
+| LM-FE (OLD) | Ferrara | Rete Mobile | — | — | — | — | — | — | — |
+| OSTELLATO | Ostellato | Fondo | — | ✅ | ✅ | ✅ | — | — | — |
+| VILLA FULVIA | Ferrara | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+
+### Forli-Cesena
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| FRANCHINI-ANGELONI | Cesena | Fondo | ✅ | — | ✅ | — | — | — | — |
+| HERA | Forli' | Industriale | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| LM-FC | Forli' | Rete Mobile | — | — | — | — | — | — | — |
+| PARCO RESISTENZA | Forli' | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| ROMA | Forli' | Traffico | ✅ | — | ✅ | — | — | — | ✅ |
+| SAVIGNANO | Savignano Sul Rubicone | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| SAVIGNANO DI RIGO | Sogliano Al Rubicone | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+
+### Modena
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ALBARETO | Modena | Industriale | ✅ | — | ✅ | — | — | — | — |
+| BELGIO | Modena | Industriale | ✅ | — | ✅ | — | — | — | — |
+| GAVELLO | Mirandola | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| GIARDINI | Modena | Traffico | ✅ | — | ✅ | — | — | — | ✅ |
+| LM-MO | Spilamberto | Rete Mobile | ✅ | ✅ | ✅ | ✅ | — | — | ✅ |
+| PARCO EDILCARANI | Sassuolo | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| PARCO FERRARI | Modena | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| REMESINA | Carpi | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| SAN FRANCESCO | Fiorano Modenese | Traffico | ✅ | — | ✅ | — | — | — | — |
+| TAGLIATI | Modena | Industriale | ✅ | ✅ | ✅ | — | — | — | — |
+
+### Parma
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BADIA | Langhirano | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| BOGOLESE | Sorbolo | Industriale | ✅ | ✅ | ✅ | — | — | — | — |
+| CITTADELLA | Parma | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| LM-PR | Fidenza | Rete Mobile | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| LM-PR-PAIP | Mezzani | Industriale | ✅ | ✅ | ✅ | — | ✅ | — | ✅ |
+| MALCANTONE | Mezzani | Industriale | ✅ | ✅ | ✅ | — | — | — | — |
+| MONTEBELLO | Parma | Traffico | ✅ | — | ✅ | — | — | — | ✅ |
+| PARADIGNA | Parma | Industriale | ✅ | ✅ | ✅ | — | — | — | ✅ |
+| SARAGAT | Colorno | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+
+### Piacenza
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BESENZONE | Besenzone | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| CENO | Piacenza | Industriale | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| CORTE BRUGNATELLA | Corte Brugnatella | Fondo | — | — | — | — | — | — | — |
+| GERBIDO | Piacenza | Industriale | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| GIORDANI-FARNESE | Piacenza | Traffico | ✅ | — | ✅ | — | — | ✅ | ✅ |
+| LM-PC | Piacenza | Rete Mobile | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| LM-PC-PM | Piacenza | Rete Mobile | — | — | — | — | — | — | — |
+| LUGAGNANO | Lugagnano Val D'Arda | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| METEO IREN | Piacenza | Stazioni Locali | — | — | — | — | — | — | — |
+| PARCO MONTECUCCO | Piacenza | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+
+### Ravenna
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BALLIRANA | Alfonsine | Fondo | — | ✅ | ✅ | ✅ | — | — | — |
+| CAORLE | Ravenna | Fondo | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| DELTA CERVIA | Cervia | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| LM-RA-01 | Massa Lombarda | Rete Mobile | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| LM-RA-02 | Riolo Terme | Rete Mobile | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| LM-RN | Faenza | Rete Mobile | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| N. ROCCA BRANCALEONE | Ravenna | Industriale | ✅ | — | ✅ | ✅ | ✅ | ✅ | — |
+| PARCO BERTOZZI | Faenza | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| PORTO SAN VITALE | Ravenna | Industriale | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| ZALAMELLA | Ravenna | Traffico | ✅ | — | ✅ | — | — | ✅ | ✅ |
+
+### Reggio Emilia
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CASTELLARANO | Castellarano | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| FEBBIO | Villa Minozzo | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| LM-RE | Vezzano Sul Crostolo | Industriale | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| S. LAZZARO | Reggio Nell'Emilia | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| S. ROCCO | Guastalla | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| TIMAVO | Reggio Nell'Emilia | Traffico | ✅ | — | ✅ | — | — | ✅ | ✅ |
+
+### Rimini
+
+| Centralina | Comune | Tipo | PM10 | PM2.5 | NO₂ | O₃ | SO₂ | CO | Benzene |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| FLAMINIA | Rimini | Traffico | ✅ | — | ✅ | — | — | ✅ | ✅ |
+| MARECCHIA | Rimini | Fondo | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| SAN CLEMENTE | San Clemente | Fondo | — | ✅ | ✅ | ✅ | — | — | — |
+| SAN LEO | San Leo | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+| VERUCCHIO | Verucchio | Fondo | ✅ | — | ✅ | ✅ | — | — | — |
+
+## 🌼 Stazioni Pollini e Spore
+
+Stazioni della rete aerobiologica regionale con numero di famiglie monitorate e principali allergeni:
+
+| Stazione | Prov. | Area | Taxa | Graminacee | Alternaria | Ambrosia | Betulacee | Cupressacee | Urticacee | Oleacee |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Bologna | BO | Urbana | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cesena | FC | Urbana | 0 | — | — | — | — | — | — | — |
+| Faenza | RA | Urbana | 0 | — | — | — | — | — | — | — |
+| Ferrara | FE | Urbana periferica (prossima ad aree agricole) | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Forlì | FC | Urbana | 0 | — | — | — | — | — | — | — |
+| Modena | MO | Urbana | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Parma | PR | Urbana | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Piacenza | PC | Urbana: zona ovest della città | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ravenna | RA | Urbana: prima periferia | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reggio Emilia | RE | Urbana | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Rimini | RN | Urbana | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| San Giovanni Persiceto | BO | Sub-urbana: prima periferia | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| San Pietro Capofiume | BO | Rurale ed aperta | 40 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Vignola | — | — | 0 | — | — | — | — | — | — | — |

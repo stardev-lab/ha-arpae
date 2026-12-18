@@ -3,6 +3,13 @@
 Tutte le modifiche rilevanti a **ARPAe Emilia-Romagna Meteo** sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-18
+
+### Aggiunto e Migliorato
+- **Badge parametri nei selettori Qualità dell'Aria e Pollini**: i menu a tendina in configurazione e nelle Opzioni (`⚙️`) mostrano ora i parametri misurati da ciascuna centralina QA (`PM10, PM2.5, NO2, O3, SO2, CO, Benzene`) e i principali allergeni monitorati da ciascuna stazione pollini (`Gram, Alt, Amb, Bet, Cup, Urt, Ole`).
+- **Tabella [docs/STAZIONI.md](docs/STAZIONI.md) estesa**: aggiunte le tabelle complete per tutte le **centraline Qualità dell'Aria** (raggruppate per provincia) e le **14 stazioni Pollini e Spore**.
+- **Aggiornamento automatico settimanale su GitHub**: aggiunta la GitHub Action `.github/workflows/update-stations-doc.yml` che rigenera `docs/STAZIONI.md` ogni lunedì e committa automaticamente solo se ci sono variazioni reali nella rete ARPAe.
+
 ## [0.3.0] - 2026-12-18
 
 ### Aggiunto

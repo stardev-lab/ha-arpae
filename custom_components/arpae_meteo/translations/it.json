@@ -24,7 +24,7 @@
       },
       "stations": {
         "title": "Selezione Stazioni ARPAe",
-        "description": "Le stazioni più vicine sono preselezionate. Accanto a ogni stazione meteo sono indicati i sensori fisici realmente presenti (Temp, Umid, Piog, Vento, Press, Sol).",
+        "description": "Le stazioni più vicine sono preselezionate. Accanto a ogni stazione meteo, qualità aria e pollini sono indicati i sensori e parametri realmente disponibili.",
         "data": {
           "weather_station_id": "Stazione meteo real-time",
           "hydro_station_id": "Stazione idrometrica (fiume)",
@@ -62,7 +62,7 @@
       },
       "stations": {
         "title": "Stazioni ARPAe di riferimento",
-        "description": "Visualizza o modifica le stazioni ARPAe selezionate. Accanto a ogni stazione meteo sono indicati i sensori fisici realmente presenti (Temp, Umid, Piog, Vento, Press, Sol).",
+        "description": "Visualizza o modifica le stazioni ARPAe selezionate. Accanto a ogni stazione meteo, qualità aria e pollini sono indicati i sensori e parametri realmente disponibili.",
         "data": {
           "weather_station_id": "Stazione meteo real-time",
           "hydro_station_id": "Stazione idrometrica (fiume)",

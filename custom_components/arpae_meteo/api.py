@@ -1130,6 +1130,7 @@ class ArpaeApiClient:
                     "sigla_provincia": 1,
                     "loc": 1,
                     "tipo_stazione": 1,
+                    "parametri_misurati": 1,
                 }
             )
         )
@@ -1140,6 +1141,20 @@ class ArpaeApiClient:
         for item in data.get("_items") or []:
             slat, slon = _extract_coords(item.get("loc"))
             dist = haversine_km(lat, lon, slat, slon) if slat and slon else None
+            raw_params = str(item.get("parametri_misurati") or "")
+            parsed_vars: list[str] = []
+            for token, label in (
+                ("PM10", "PM10"),
+                ("PM2.5", "PM2.5"),
+                ("PM25", "PM2.5"),
+                ("NO2", "NO2"),
+                ("O3", "O3"),
+                ("SO2", "SO2"),
+                ("CO (", "CO"),
+                ("BENZENE", "Benzene"),
+            ):
+                if token in raw_params.upper() and label not in parsed_vars:
+                    parsed_vars.append(label)
             stations.append(
                 StationInfo(
                     station_id=str(item.get("_id")),
@@ -1149,6 +1164,8 @@ class ArpaeApiClient:
                     latitude=slat,
                     longitude=slon,
                     distance_km=dist,
+                    variables=parsed_vars,
+                    extra={"tipo_stazione": str(item.get("tipo_stazione") or "")},
                 )
             )
         stations.sort(key=lambda s: s.distance_km if s.distance_km is not None else 9999.0)
@@ -1163,19 +1180,49 @@ class ArpaeApiClient:
         data = await self._get_json(
             f"{ENDPOINT_POLLINI_STAZIONI}?projection={proj}&max_results=50"
         )
+        # Enrich with tracked allergenic families from the latest pollen bulletin
+        letture_by_id: dict[str, dict[str, Any]] = {}
+        try:
+            bol_proj = quote(json.dumps({"letture": 1}))
+            bol_data = await self._get_json(
+                f"{ENDPOINT_POLLINI_BOLLETTINI}?projection={bol_proj}&max_results=1&sort=-_id"
+            )
+            bol_items = bol_data.get("_items") or []
+            if bol_items and isinstance(bol_items[0], dict):
+                letture_by_id = bol_items[0].get("letture") or {}
+        except ArpaeApiError as err:
+            _LOGGER.debug("Pollen bulletin metadata lookup failed: %s", err)
+
         stations: list[StationInfo] = []
         for item in data.get("_items") or []:
+            sid = str(item.get("_id"))
             slat, slon = _extract_coords(item.get("loc"))
             dist = haversine_km(lat, lon, slat, slon) if slat and slon else None
+            taxa_keys = list((letture_by_id.get(sid) or {}).keys())
+            taxa_upper = " ".join(k.upper() for k in taxa_keys)
+            parsed_vars: list[str] = []
+            for kw, label in (
+                ("GRAMINACEE", "Gram"),
+                ("ALTERNARIA", "Alt"),
+                ("AMBROSIA", "Amb"),
+                ("BETULACEE", "Bet"),
+                ("CUPRESSACEE", "Cup"),
+                ("URTICACEE", "Urt"),
+                ("OLEACEE", "Ole"),
+            ):
+                if kw in taxa_upper:
+                    parsed_vars.append(label)
             stations.append(
                 StationInfo(
-                    station_id=str(item.get("_id")),
-                    name=str(item.get("nome") or item.get("_id")),
+                    station_id=sid,
+                    name=str(item.get("nome") or sid),
                     comune=str(item.get("comune") or ""),
                     province=str(item.get("sigla_provincia") or ""),
                     latitude=slat,
                     longitude=slon,
                     distance_km=dist,
+                    variables=parsed_vars,
+                    extra={"taxa_count": len(taxa_keys)},
                 )
             )
         stations.sort(key=lambda s: s.distance_km if s.distance_km is not None else 9999.0)

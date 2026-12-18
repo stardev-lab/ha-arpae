@@ -24,7 +24,7 @@
       },
       "stations": {
         "title": "ARPAe Station Selection",
-        "description": "The nearest stations are pre-selected. Available physical sensors are shown next to each weather station (Temp, Umid, Piog, Vento, Press, Sol).",
+        "description": "The nearest stations are pre-selected. Available sensors and measured parameters are shown next to each weather, air quality, and pollen station.",
         "data": {
           "weather_station_id": "Real-time weather station",
           "hydro_station_id": "River hydrometric station",
@@ -62,7 +62,7 @@
       },
       "stations": {
         "title": "ARPAe Reference Stations",
-        "description": "View or change the selected ARPAe monitoring stations. Available physical sensors are shown next to each weather station (Temp, Umid, Piog, Vento, Press, Sol).",
+        "description": "View or change the selected ARPAe monitoring stations. Available sensors and measured parameters are shown next to each weather, air quality, and pollen station.",
         "data": {
           "weather_station_id": "Real-time weather station",
           "hydro_station_id": "River hydrometric station",

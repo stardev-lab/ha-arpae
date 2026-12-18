@@ -73,7 +73,10 @@ def _format_weather_vars(variables: list[str]) -> str:
         return ""
     var_set = set(variables)
     tags = [lbl for key, lbl in _WEATHER_VAR_LABELS if key in var_set]
-    return f" — {', '.join(tags)}" if tags else ""
+    if tags:
+        return f" — {', '.join(tags)}"
+    # Pre-formatted badges (e.g. AQ pollutants or pollen families)
+    return f" — {', '.join(variables)}"
 
 
 def _station_options(
@@ -183,7 +186,9 @@ async def _async_build_stations_schema(
                     )
                 ] = SelectSelector(
                     SelectSelectorConfig(
-                        options=_station_options(aq_stations, 40, include_id=cur_aq),
+                        options=_station_options(
+                            aq_stations, 40, include_id=cur_aq, show_vars=True
+                        ),
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 )
@@ -203,7 +208,9 @@ async def _async_build_stations_schema(
                     )
                 ] = SelectSelector(
                     SelectSelectorConfig(
-                        options=_station_options(p_stations, 20, include_id=cur_p),
+                        options=_station_options(
+                            p_stations, 20, include_id=cur_p, show_vars=True
+                        ),
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 )

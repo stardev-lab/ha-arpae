@@ -1,0 +1,35 @@
+name: Update Stations Table
+
+on:
+  schedule:
+    # Every Monday at 04:00 UTC (05:00/06:00 Europe/Rome)
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Regenerate docs/STAZIONI.md from live ARPAe APIs
+        run: python scripts/generate_stations_doc.py
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet docs/STAZIONI.md; then
+            echo "No changes in ARPAe stations table."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/STAZIONI.md
+          git commit -m "docs: weekly refresh of ARPAe stations table"
+          git push
